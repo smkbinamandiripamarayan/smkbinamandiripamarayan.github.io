@@ -124,7 +124,7 @@ BOBOT: 1</pre></details>
 </section>
 
 <section id="tab-results" class="card hidden">
-<h3>Hasil pengerjaan siswa</h3>
+<div class="row"><h3>Hasil pengerjaan siswa</h3><button type="button" id="downloadResults">Download Excel</button></div>
 <div class="table-wrap"><table><thead><tr><th>Siswa</th><th>NIS</th><th>Kelas</th><th>Ujian</th><th>Nilai</th><th>Benar</th><th>Salah</th><th>Status</th><th>Waktu selesai</th></tr></thead><tbody id="resultRows"></tbody></table></div>
 </section>
 </section>
@@ -137,7 +137,7 @@ BOBOT: 1</pre></details>
 <script>
 'use strict';
 const $=id=>document.getElementById(id);
-let sb,me,role,exams=[],subjects=[],questionDraft=[],importedQuestions=null,importedStudents=[];
+let sb,me,role,exams=[],subjects=[],questionDraft=[],importedQuestions=null,importedStudents=[],resultExport=[];
 
 function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function say(t){$('msg').textContent=t}
@@ -428,14 +428,26 @@ $('saveQuestions').onclick=async()=>{
 /* HASIL UJIAN */
 async function loadResults(){
  const {data,error}=await sb.from('hasil_ujian').select('id,siswa_id,ujian_id,nilai,jumlah_benar,jumlah_salah,status,waktu_selesai').order('created_at',{ascending:false});
- if(error){$('resultRows').innerHTML=`<tr><td colspan="9">${esc(error.message)}</td></tr>`;return}
+ if(error){$('resultRows').innerHTML=`<tr><td colspan="9">${esc(error.message)}</td></tr>`;resultExport=[];return}
  const [{data:ss},{data:ee}]=await Promise.all([sb.from('siswa').select('id,nama,nis,kelas'),sb.from('ujian').select('id,judul')]);
  const sm=Object.fromEntries((ss||[]).map(x=>[x.id,x])),em=Object.fromEntries((ee||[]).map(x=>[x.id,x.judul]));
+ resultExport=(data||[]).map(x=>{
+  const st=sm[x.siswa_id]||{};
+  return {'Siswa':st.nama||'','NIS':String(st.nis??''),'Kelas':st.kelas||'','Ujian':em[x.ujian_id]||'','Nilai':x.nilai===null||x.nilai===undefined?'':Number(x.nilai),'Benar':x.jumlah_benar??'','Salah':x.jumlah_salah??'','Status':x.status||'','Waktu selesai':x.waktu_selesai?new Date(x.waktu_selesai).toLocaleString('id-ID'):''};
+ });
  $('resultRows').innerHTML=(data||[]).map(x=>{
   const st=sm[x.siswa_id]||{};
   return `<tr><td>${esc(st.nama)}</td><td>${esc(st.nis)}</td><td>${esc(st.kelas)}</td><td>${esc(em[x.ujian_id])}</td><td>${x.nilai??'—'}</td><td>${x.jumlah_benar??'—'}</td><td>${x.jumlah_salah??'—'}</td><td>${esc(x.status)}</td><td>${dt(x.waktu_selesai)}</td></tr>`;
  }).join('')||'<tr><td colspan="9">Belum ada hasil ujian.</td></tr>';
 }
+$('downloadResults').onclick=()=>{
+ if(!window.XLSX){alert('Library Excel belum termuat. Periksa koneksi internet.');return}
+ if(!resultExport.length){alert('Belum ada hasil ujian untuk diunduh.');return}
+ const ws=XLSX.utils.json_to_sheet(resultExport);
+ ws['!cols']=[{wch:28},{wch:14},{wch:14},{wch:34},{wch:8},{wch:8},{wch:8},{wch:14},{wch:22}];
+ const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,'Hasil Ujian');
+ XLSX.writeFile(wb,'Hasil_Ujian_SMK_Bina_Mandiri_'+new Date().toISOString().slice(0,10)+'.xlsx');
+};
 
 /* LOGIN DAN LOGOUT */
 $('loginBtn').onclick=async()=>{

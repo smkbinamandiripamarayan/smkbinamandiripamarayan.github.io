@@ -121,19 +121,6 @@ summary{cursor:pointer;font-weight:600;margin-top:12px}
     <a class="btn alt" href="template-soal.xlsx" download>Unduh template soal</a>
     <label for="fx">Unggah soal yang sudah diisi (.xlsx)</label>
     <input id="fx" type="file" accept=".xlsx,.xls">
-    <details>
-      <summary>Belum punya soal? Buat dengan AI</summary>
-      <p class="mut" style="margin-top:8px">Salin prompt, tempel di Claude, lalu tempel balasannya di bawah. Periksa soalnya sebelum dipakai.</p>
-      <div class="row">
-        <div><label for="tp">Topik</label><input id="tp" placeholder="Contoh: Kearsipan"></div>
-        <div><label for="jm">Jumlah soal</label><input id="jm" type="number" value="40" min="5" max="60"></div>
-      </div>
-      <button class="btn alt" id="salin">Salin prompt</button>
-      <a class="btn alt" id="buka" href="https://claude.ai/new" target="_blank" rel="noopener">Buka Claude</a>
-      <label for="hasil">Tempel balasan Claude</label>
-      <textarea id="hasil" placeholder='[{"soal":"...","a":"...","b":"...","c":"...","d":"...","kunci":"B"}]'></textarea>
-      <button class="btn" id="pakai">Pakai soal dari AI</button>
-    </details>
     <p class="msg" id="gm" role="status"></p>
     <div id="cek"></div>
     <button class="btn" id="buat" disabled>Kirim soal ke server</button>
@@ -311,18 +298,6 @@ $('#fx').onchange=async e=>{
   }catch(x){$('#gm').className='msg bad';$('#gm').textContent='File tidak bisa dibaca: '+x.message}
 };
 
-const prompt_=()=>'Buatkan '+($('#jm').value||40)+' soal pilihan ganda untuk siswa kelas XII SMK jurusan Manajemen Perkantoran dan Layanan Bisnis (MPLB) dengan topik: '+($('#tp').value.trim()||'(isi topik)')+'. Setiap soal punya 4 pilihan (A, B, C, D) dan tepat satu jawaban benar. Sebarkan jawaban benar secara merata di A, B, C, dan D. Pengecoh harus masuk akal dan pilihan dibuat singkat. Keluarkan HANYA array JSON tanpa teks lain, dengan format: [{"soal":"...","a":"...","b":"...","c":"...","d":"...","kunci":"B"}]';
-$('#tp').oninput=()=>$('#buka').href='https://claude.ai/new?q='+encodeURIComponent(prompt_());
-$('#salin').onclick=async()=>{
-  try{await navigator.clipboard.writeText(prompt_());$('#gm').className='msg ok';$('#gm').textContent='Prompt tersalin. Tempel di Claude.'}
-  catch(e){$('#hasil').value=prompt_();$('#gm').className='msg ok';$('#gm').textContent='Salin prompt dari kotak, tempel di Claude, lalu ganti isi kotak dengan balasannya.'}
-};
-$('#pakai').onclick=()=>{
-  try{
-    let t=$('#hasil').value.replace(/```json|```/g,'');t=t.slice(t.indexOf('['),t.lastIndexOf(']')+1);
-    olah(JSON.parse(t).map(x=>({soal:x.soal,o:[x.a,x.b,x.c,x.d,x.e||''],kunci:x.kunci})));
-  }catch(e){$('#gm').className='msg bad';$('#gm').textContent='Balasan AI tidak bisa dibaca sebagai JSON. Minta Claude mengulang dengan format yang diminta.'}
-};
 
 const gpw=()=>$('#gpw').value;
 let RUJ='ujian';

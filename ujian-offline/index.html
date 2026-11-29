@@ -57,19 +57,20 @@ summary{cursor:pointer;font-weight:600;margin-top:12px}
   <h1>Ujian Offline</h1>
   <p class="mut">Ujian di HP tanpa internet. Pilih peran Anda.</p>
   <button class="btn" id="hSiswa">Saya siswa</button>
-  <button class="btn alt" id="hGuru">Saya guru</button>
+  <button class="btn alt" id="hGuru">Guru / Admin</button>
 </main></section>
 
 <section id="login"><main>
-  <h1 id="jdl"></h1>
-  <p class="mut" id="sub"></p>
+  <button class="btn alt" data-home style="margin:0 0 8px">Kembali</button>
+  <h1>Ujian Offline</h1>
+  <p class="mut">Isi NIS, pilih mata pelajaran, lalu masukkan token dari pengawas. Soal otomatis terambil saat menekan Mulai ujian (perlu internet sekali saja). Setelah itu ujian berjalan tanpa internet.</p>
   <label for="nis">NIS</label><input id="nis" inputmode="numeric" autocomplete="off">
-  <label for="nama">Nama lengkap</label><input id="nama" autocomplete="off">
+  <label for="mp">Mata pelajaran</label><select id="mp"></select>
   <label for="tok">Token ujian</label><input id="tok" autocomplete="off" autocapitalize="characters">
   <p class="err" id="err" role="alert"></p>
   <button class="btn" id="mulai">Mulai ujian</button>
   <button class="btn alt" id="ulang">Ambil ulang soal</button>
-  <p class="mut" style="margin-top:16px">Soal otomatis diambil saat pertama kali menekan Mulai ujian (perlu internet sekali saja). Setelah itu ujian berjalan tanpa internet. Jawaban tersimpan otomatis di HP ini dan dikirim ke guru saat HP terhubung internet.</p>
+  <p class="mut" style="margin-top:16px">Jawaban tersimpan otomatis di HP ini dan dikirim ke guru saat HP terhubung internet.</p>
 </main></section>
 
 <section id="ujian">
@@ -97,31 +98,73 @@ summary{cursor:pointer;font-weight:600;margin-top:12px}
 
 <section id="guru"><main>
   <button class="btn alt" data-home style="margin:0 0 8px">Kembali</button>
-  <h1>Mode guru</h1>
-  <div class="box"><label for="gpw" style="margin-top:0">Password admin</label>
+  <h1>Guru / Admin</h1>
+  <div class="box" id="gLogin">
+    <label for="gpw" style="margin-top:0">Password</label>
     <input id="gpw" type="password" autocomplete="off">
-    <p class="mut" style="margin:6px 0 0">Password yang Anda tulis di supabase.sql.</p></div>
-  <div class="box">
-    <h2>1. Kirim soal ke server</h2>
-    <div class="row">
-      <div><label for="nm">Nama ujian</label><input id="nm" value="Latihan Ujian"></div>
-      <div><label for="kl">Kelas</label><input id="kl" value="XII MPLB"></div>
-      <div><label for="du">Durasi (menit)</label><input id="du" type="number" value="90" min="5"></div>
-      <div><label for="tk">Token ujian</label><input id="tk" value="MPLB2026"></div>
-    </div>
-    <a class="btn alt" href="template-soal.xlsx" download>Unduh template soal</a>
-    <label for="fx">Unggah soal yang sudah diisi (.xlsx)</label>
-    <input id="fx" type="file" accept=".xlsx,.xls">
-    <p class="msg" id="gm" role="status"></p>
-    <div id="cek"></div>
-    <button class="btn" id="buat" disabled>Kirim soal ke server</button>
+    <p class="mut" style="margin:6px 0 0">Admin memakai password admin. Guru memakai password guru dari admin.</p>
+    <p class="msg" id="lm" role="status"></p>
+    <button class="btn" id="masuk">Masuk</button>
   </div>
-  <div class="box">
-    <h2>2. Rekap hasil</h2>
-    <button class="btn" id="muat">Muat hasil dari server</button>
-    <p class="msg" id="rm" role="status"></p>
-    <div class="tw" id="rt"></div>
-    <button class="btn alt" id="xl" disabled>Unduh rekap Excel</button>
+  <div id="gPanel" style="display:none">
+    <p class="mut" id="who" style="margin-bottom:0"></p>
+    <button class="btn alt" id="keluar" style="margin-top:6px">Keluar</button>
+
+    <div class="box" data-peran="admin">
+      <h2>Mata pelajaran (admin)</h2>
+      <div class="row">
+        <div><label for="mn">Nama mata pelajaran</label><input id="mn" placeholder="Contoh: Kearsipan"></div>
+        <div><label for="mk">Kelas</label><input id="mk" placeholder="Contoh: XII MPLB (kosong = semua kelas)"></div>
+        <div><label for="md">Durasi (menit)</label><input id="md" type="number" value="90" min="5"></div>
+        <div><label for="mt">Token ujian</label><input id="mt" placeholder="Minimal 4 karakter"></div>
+      </div>
+      <label style="display:flex;gap:10px;align-items:center;font-weight:600"><input id="ma" type="checkbox" checked style="width:auto"> Ujian dibuka (siswa bisa memilihnya)</label>
+      <p class="msg" id="mm" role="status"></p>
+      <button class="btn" id="msimpan">Simpan mata pelajaran</button>
+      <button class="btn alt" id="mbatal" style="display:none">Batal ubah</button>
+      <div class="tw" id="mlist"></div>
+    </div>
+
+    <div class="box" data-peran="admin">
+      <h2>Data siswa (admin)</h2>
+      <p class="mut" style="margin-top:0">Hanya siswa yang ada di daftar ini yang bisa mengikuti ujian. Kolom: NIS, Nama, Kelas (tulis kelas sama persis dengan kelas di mata pelajaran).</p>
+      <p class="mut" id="sinfo" role="status"></p>
+      <a class="btn alt" href="template-siswa.xlsx" download>Unduh template data siswa</a>
+      <label for="fs">Unggah daftar siswa (.xlsx)</label>
+      <input id="fs" type="file" accept=".xlsx,.xls">
+      <label style="display:flex;gap:10px;align-items:center;font-weight:600"><input id="sganti" type="checkbox" style="width:auto"> Ganti seluruh daftar (hapus siswa lama)</label>
+      <p class="msg" id="sm2" role="status"></p>
+      <button class="btn" id="skirim" disabled>Kirim daftar siswa ke server</button>
+    </div>
+
+    <div class="box">
+      <h2>Kirim soal</h2>
+      <label for="sm" style="margin-top:0">Mata pelajaran</label><select id="sm"></select>
+      <p class="mut" id="sdet" style="margin:6px 0 0"></p>
+      <a class="btn alt" href="template-soal.xlsx" download>Unduh template soal</a>
+      <label for="fx">Unggah soal yang sudah diisi (.xlsx)</label>
+      <input id="fx" type="file" accept=".xlsx,.xls">
+      <p class="msg" id="gm" role="status"></p>
+      <div id="cek"></div>
+      <button class="btn" id="buat" disabled>Kirim soal ke server</button>
+    </div>
+
+    <div class="box">
+      <h2>Rekap hasil</h2>
+      <label for="rsel" style="margin-top:0">Mata pelajaran</label><select id="rsel"></select>
+      <button class="btn" id="muat">Muat hasil dari server</button>
+      <p class="msg" id="rm" role="status"></p>
+      <div class="tw" id="rt"></div>
+      <button class="btn alt" id="xl" disabled>Unduh rekap Excel</button>
+    </div>
+
+    <div class="box" data-peran="admin">
+      <h2>Ganti password (admin)</h2>
+      <label for="pa" style="margin-top:0">Password admin baru (kosongkan jika tidak diganti)</label><input id="pa" type="password" autocomplete="off">
+      <label for="pg">Password guru baru (kosongkan jika tidak diganti)</label><input id="pg" type="password" autocomplete="off">
+      <p class="msg" id="pm" role="status"></p>
+      <button class="btn" id="psimpan">Simpan password</button>
+    </div>
   </div>
 </main></section>
 
@@ -146,31 +189,50 @@ async function bagikan(obj,nama,judul){ // file .txt agar bisa dibagikan ke What
 }
 
 /* ================= SISWA ================= */
-let PAKET=ld('ujian:paket'),S=PAKET?ld('ujian:s:'+PAKET.id):null;
+let PAKET=ld('ujian:paket');if(PAKET&&!PAKET.mapelId)PAKET=null;
+let S=PAKET?ld('ujian:s:'+PAKET.id):null;
 const save=()=>sv('ujian:s:'+PAKET.id,S);
 const order=()=>shuf(PAKET.soal.map((_,i)=>i),S.nis);
 
-$('#hSiswa').onclick=route;
+$('#hSiswa').onclick=()=>{route();muatDaftar()};
 $('#hGuru').onclick=()=>show('guru');
 
+let MPL=ld('ujian:mapel')||[];
+function isiMapel(){
+  const sel=$('#mp'),cur=sel.value,a=MPL.slice();
+  if(PAKET&&!a.some(x=>String(x.id)===String(PAKET.id)))a.push({id:PAKET.mapelId,nama:PAKET.ujian,kelas:PAKET.kelas});
+  sel.innerHTML='';
+  const o0=document.createElement('option');o0.value='';o0.textContent=a.length?'-- pilih mata pelajaran --':'(buka halaman ini dengan internet sekali untuk memuat daftar)';sel.append(o0);
+  a.forEach(x=>{const o=document.createElement('option');o.value=String(x.id);o.textContent=x.nama+(x.kelas?' ('+x.kelas+')':'');sel.append(o)});
+  if(cur)sel.value=cur;
+}
+async function muatDaftar(){
+  isiMapel();
+  if(!navigator.onLine)return;
+  try{const j=await rpc('daftar_mapel_publik',{});if(j&&j.ok){MPL=j.mapel;sv('ujian:mapel',MPL);isiMapel()}}catch(e){}
+}
 $('#mulai').onclick=async()=>{
-  const nis=$('#nis').value.trim(),nama=$('#nama').value.trim(),tok=$('#tok').value.trim(),err=m=>$('#err').textContent=m,btn=$('#mulai');
-  if(!nis||!nama)return err('Isi NIS dan nama lengkap.');
+  const nis=$('#nis').value.trim(),mid=$('#mp').value,tok=$('#tok').value.trim(),err=m=>$('#err').textContent=m,btn=$('#mulai');
+  if(!nis)return err('Isi NIS.');
+  if(!mid)return err('Pilih mata pelajaran.');
   if(!tok)return err('Isi token ujian.');
-  if(S&&S.nis!==nis&&!S.dikirim)return err('HP ini masih menyimpan ujian siswa lain yang belum dikirim.');
-  if(!PAKET||tok.toUpperCase()!==String(PAKET.token).toUpperCase()){
-    if(S&&!S.dikirim)return err('Token salah. Tanyakan token ke pengawas.');
+  const pakai=PAKET&&String(PAKET.id)===mid&&PAKET.siswa&&PAKET.siswa.nis===nis&&tok.toUpperCase()===String(PAKET.token).toUpperCase();
+  if(!pakai){
+    if(S&&!S.dikirim){
+      if(S.nis!==nis)return err('HP ini masih menyimpan ujian siswa lain yang belum dikirim.');
+      return err(String(PAKET.id)===mid?'Token salah. Tanyakan token ke pengawas.':'Selesaikan dan kirim ujian yang sedang berjalan dulu.');
+    }
     btn.disabled=true;err('Mengambil soal...');
     try{
-      const j=await rpc('ambil_soal',{p_token:tok});
+      const j=await rpc('ambil_soal',{p_mapel_id:Number(mid),p_token:tok,p_nis:nis});
       if(!j.ok){btn.disabled=false;return err(j.error||j.message||'Gagal mengambil soal.')}
-      const p={id:slug(j.konfig.ujian),ujian:j.konfig.ujian,kelas:j.konfig.kelas,durasiMenit:j.konfig.durasiMenit,token:j.konfig.token,soal:j.soal};
+      const p={id:String(j.konfig.id),mapelId:j.konfig.id,ujian:j.konfig.ujian,kelas:j.konfig.kelas,durasiMenit:j.konfig.durasiMenit,token:j.konfig.token,siswa:j.siswa,soal:j.soal};
       sv('ujian:paket',p);PAKET=p;S=ld('ujian:s:'+p.id);
     }catch(x){btn.disabled=false;return err('Belum ada koneksi. Pertama kali, HP perlu internet untuk mengambil soal. Hidupkan data atau wifi, lalu tekan Mulai ujian lagi.')}
     btn.disabled=false;
     if(S&&S.nis!==nis&&!S.dikirim)return err('HP ini masih menyimpan ujian siswa lain yang belum dikirim.');
   }
-  if(!S||S.nis!==nis){const now=Date.now();S={nis,nama,mulai:now,akhir:now+PAKET.durasiMenit*60000,cur:0,jawab:{},status:'ujian'};save()}
+  if(!S||S.nis!==nis){const now=Date.now();S={nis,nama:PAKET.siswa.nama,mulai:now,akhir:now+PAKET.durasiMenit*60000,cur:0,jawab:{},status:'ujian'};save()}
   err('');route();
 };
 $('#ulang').onclick=()=>{
@@ -216,7 +278,7 @@ $('#daf').onclick=()=>$('#grid').classList.toggle('on');
 
 function finish(){if(S.status!=='ujian')return;S.status='selesai';S.selesai=Date.now();save();route();trySend()}
 
-const hasilObj=()=>({v:1,paketId:PAKET.id,ujian:PAKET.ujian,kelas:PAKET.kelas,nis:S.nis,nama:S.nama,
+const hasilObj=()=>({v:2,mapelId:PAKET.mapelId,ujian:PAKET.ujian,kelas:PAKET.kelas,nis:S.nis,nama:S.nama,
   mulai:new Date(S.mulai).toISOString(),selesai:new Date(S.selesai).toISOString(),jawab:S.jawab});
 const namaHasil=()=>'jawaban-'+S.nis+'-'+slug(PAKET.ujian)+'.txt';
 
@@ -233,7 +295,7 @@ async function trySend(){
   if(!navigator.onLine){pesan='Belum ada koneksi. Hidupkan data atau wifi, lalu tekan Kirim jawaban.';return renderDone()}
   busy=true;pesan='Mengirim jawaban...';renderDone();
   try{
-    const j=await rpc('kirim_hasil',{p_ujian:PAKET.ujian,p_kelas:PAKET.kelas,p_nis:S.nis,p_nama:S.nama,
+    const j=await rpc('kirim_hasil',{p_mapel_id:PAKET.mapelId,p_token:PAKET.token,p_nis:S.nis,
       p_mulai:new Date(S.mulai).toISOString(),p_selesai:new Date(S.selesai).toISOString(),p_jawab:S.jawab});
     if(j.ok){S.dikirim=true;save();pesan=''}else pesan='Server menolak: '+(j.error||j.message||'coba lagi.');
   }catch(e){pesan='Pengiriman gagal. Periksa koneksi, lalu tekan Kirim jawaban.'}
@@ -242,12 +304,10 @@ async function trySend(){
 $('#kirim').onclick=trySend;
 addEventListener('online',trySend);
 $('#simpan').onclick=()=>{unduh(new File([JSON.stringify(hasilObj())],namaHasil(),{type:'text/plain'}))};
-$('#ganti').onclick=()=>{if(!confirm('Hapus data siswa ini dari HP?'))return;try{localStorage.removeItem('ujian:s:'+PAKET.id)}catch(e){}S=null;$('#nis').value=$('#nama').value=$('#tok').value='';route()};
+$('#ganti').onclick=()=>{if(!confirm('Hapus data siswa ini dari HP?'))return;try{localStorage.removeItem('ujian:s:'+PAKET.id)}catch(e){}S=null;$('#nis').value=$('#tok').value='';route()};
 
 function route(){
-  if(!PAKET){$('#jdl').textContent='Ujian Offline';$('#sub').textContent='Isi data dan token ujian, lalu tekan Mulai ujian.';return show('login')}
-  $('#jdl').textContent=PAKET.ujian;$('#sub').textContent=PAKET.kelas+' · '+PAKET.durasiMenit+' menit · '+PAKET.soal.length+' soal';
-  if(!S)return show('login');
+  if(!PAKET||!S)return show('login');
   if(S.status==='ujian'){show('ujian');render();tick()}else{show('selesai');renderDone()}
 }
 
@@ -292,40 +352,122 @@ $('#fx').onchange=async e=>{
 };
 
 
-const gpw=()=>$('#gpw').value;
-let RUJ='ujian';
-$('#buat').onclick=async()=>{
-  const nm=$('#nm').value.trim(),tk=$('#tk').value.trim(),m=$('#gm'),bad=t=>{m.className='msg bad';m.textContent=t};
-  if(!gpw())return bad('Isi password admin di bagian atas.');
-  if(!nm||tk.length<4)return bad('Isi nama ujian dan token (minimal 4 karakter).');
-  m.className='msg';m.textContent='Mengirim...';$('#buat').disabled=true;
+const api=async(f,b)=>{try{return await rpc(f,b)}catch(e){return{ok:false,error:'Gagal terhubung ke server. Periksa internet dan config.js.'}}};
+const pesanErr=j=>j.error||j.message||'Terjadi kesalahan.';
+const msg=(sel,t,ok)=>{const e=$(sel);e.className='msg'+(ok===1?' ok':ok===0?' bad':'');e.textContent=t};
+let PW='',PERAN='',MP=[],EDIT=null,SISWA=[];
+
+$('#masuk').onclick=async()=>{
+  const pw=$('#gpw').value;if(!pw)return msg('#lm','Isi password.',0);
+  msg('#lm','Memeriksa...');
+  const j=await api('cek_login',{p_password:pw});
+  if(!j.ok)return msg('#lm',pesanErr(j),0);
+  PW=pw;PERAN=j.peran;msg('#lm','');
+  $('#gLogin').style.display='none';$('#gPanel').style.display='block';
+  $('#who').textContent='Masuk sebagai '+(PERAN==='admin'?'admin':'guru')+'.';
+  document.querySelectorAll('[data-peran=admin]').forEach(e=>e.style.display=PERAN==='admin'?'':'none');
+  await muatMapel();if(PERAN==='admin')muatSiswa();
+};
+$('#keluar').onclick=()=>{PW='';PERAN='';$('#gpw').value='';$('#gPanel').style.display='none';$('#gLogin').style.display='block'};
+
+function isiPilih(sel,semua){
+  const el=$(sel),cur=el.value;el.innerHTML='';
+  const o0=document.createElement('option');o0.value='';o0.textContent=semua?'Semua mata pelajaran':'-- pilih mata pelajaran --';el.append(o0);
+  MP.forEach(m=>{const o=document.createElement('option');o.value=String(m.id);o.textContent=m.nama+(m.kelas?' ('+m.kelas+')':'');el.append(o)});
+  if(cur&&MP.some(m=>String(m.id)===cur))el.value=cur;
+}
+function detailSoal(){
+  const m=MP.find(x=>String(x.id)===$('#sm').value);
+  $('#sdet').textContent=m?'Token: '+m.token+' · '+m.durasi+' menit · soal tersimpan: '+m.soal+' · '+(m.aktif?'dibuka':'ditutup')+(m.hasil?' · sudah ada '+m.hasil+' hasil siswa':''):'';
+}
+$('#sm').onchange=detailSoal;
+async function muatMapel(){
+  const j=await api('daftar_mapel_staf',{p_password:PW});
+  if(!j.ok)return msg('#mm',pesanErr(j),0);
+  MP=j.mapel||[];
+  isiPilih('#sm',false);isiPilih('#rsel',PERAN==='admin');detailSoal();
+  const tw=$('#mlist');tw.innerHTML='';
+  if(!MP.length)return;
+  const tb=document.createElement('table');tb.innerHTML='<tr><th>Mapel</th><th>Kelas</th><th>Token</th><th>Soal</th><th>Status</th><th></th></tr>';
+  MP.forEach(m=>{
+    const r=tb.insertRow();[m.nama,m.kelas||'semua',m.token,m.soal,m.aktif?'dibuka':'ditutup'].forEach(v=>{r.insertCell().textContent=v});
+    const c=r.insertCell(),u=document.createElement('button'),h=document.createElement('button');
+    u.className=h.className='btn alt';u.style.margin='0 0 6px';h.style.margin='0';u.textContent='Ubah';h.textContent='Hapus';
+    u.onclick=()=>{EDIT=m.id;$('#mn').value=m.nama;$('#mk').value=m.kelas;$('#md').value=m.durasi;$('#mt').value=m.token;$('#ma').checked=m.aktif;$('#mbatal').style.display='block';msg('#mm','Mengubah "'+m.nama+'". Tekan Simpan setelah selesai.');scrollTo(0,0)};
+    h.onclick=async()=>{
+      if(!confirm('Hapus "'+m.nama+'" beserta '+m.soal+' soal dan '+m.hasil+' hasil siswa? Tidak bisa dibatalkan.'))return;
+      const j=await api('admin_hapus_mapel',{p_password:PW,p_id:m.id});
+      if(j.ok){msg('#mm','Mata pelajaran dihapus.',1);muatMapel()}else msg('#mm',pesanErr(j),0);
+    };
+    c.append(u,h);
+  });
+  tw.append(tb);
+}
+function resetMapel(){EDIT=null;$('#mn').value=$('#mk').value=$('#mt').value='';$('#md').value=90;$('#ma').checked=true;$('#mbatal').style.display='none'}
+$('#mbatal').onclick=()=>{resetMapel();msg('#mm','')};
+$('#msimpan').onclick=async()=>{
+  const nama=$('#mn').value.trim(),token=$('#mt').value.trim();
+  if(!nama)return msg('#mm','Isi nama mata pelajaran.',0);
+  if(token.length<4)return msg('#mm','Token minimal 4 karakter.',0);
+  msg('#mm','Menyimpan...');
+  const j=await api('admin_simpan_mapel',{p_password:PW,p_id:EDIT,p_nama:nama,p_kelas:$('#mk').value.trim(),p_durasi:Number($('#md').value)||90,p_token:token,p_aktif:$('#ma').checked});
+  if(!j.ok)return msg('#mm',pesanErr(j),0);
+  resetMapel();msg('#mm','Tersimpan.',1);muatMapel();
+};
+
+async function muatSiswa(){
+  const j=await api('admin_lihat_siswa',{p_password:PW});
+  $('#sinfo').textContent=j.ok?(j.total?'Siswa terdaftar: '+j.total+' ('+j.kelas.map(k=>k.kelas+': '+k.jumlah).join(', ')+')':'Belum ada siswa terdaftar.'):'';
+}
+$('#fs').onchange=async e=>{
+  const f=e.target.files[0];SISWA=[];$('#skirim').disabled=true;if(!f)return;
   try{
-    const j=await rpc('simpan_soal',{p_password:gpw(),p_ujian:nm,p_kelas:$('#kl').value.trim(),p_durasi:Number($('#du').value)||90,p_token:tk,
-      p_soal:GS.map(x=>({id:x.id,t:x.t,o:x.o,kunci:GK[x.id]}))});
-    if(j.ok){m.className='msg ok';m.textContent=j.jumlah+' soal tersimpan di server. Siswa bisa mengunduh soal dengan token '+tk+'.'}
-    else bad(j.error||j.message||'Gagal menyimpan.');
-  }catch(e){bad('Gagal terhubung ke server. Periksa internet dan config.js.')}
+    if(typeof XLSX==='undefined')throw new Error('pembaca Excel belum termuat. Buka halaman ini sekali dengan internet.');
+    const wb=XLSX.read(await f.arrayBuffer(),{type:'array'}),ws=wb.Sheets['Siswa']||wb.Sheets[wb.SheetNames[0]];
+    const rows=XLSX.utils.sheet_to_json(ws,{header:1,defval:''}),h=rows[0].map(x=>String(x).trim().toLowerCase()),ix=n=>h.indexOf(n);
+    if(ix('nis')<0||ix('nama')<0)throw new Error('judul kolom harus NIS, Nama, Kelas. Gunakan template yang disediakan.');
+    rows.slice(1).forEach(r=>{const nis=String(r[ix('nis')]).trim(),nama=String(r[ix('nama')]).trim();if(nis&&nama)SISWA.push({nis,nama,kelas:ix('kelas')<0?'':String(r[ix('kelas')]).trim()})});
+    const dup=SISWA.length-new Set(SISWA.map(x=>x.nis)).size;
+    if(!SISWA.length)return msg('#sm2','Tidak ada siswa yang terbaca.',0);
+    msg('#sm2',SISWA.length+' siswa siap dikirim'+(dup?' (peringatan: '+dup+' NIS ganda, yang terakhir dipakai)':'')+'. Contoh: '+SISWA[0].nama+' ('+SISWA[0].nis+').',dup?0:1);
+    $('#skirim').disabled=false;
+  }catch(x){msg('#sm2','File tidak bisa dibaca: '+x.message,0)}
+};
+$('#skirim').onclick=async()=>{
+  if($('#sganti').checked&&!confirm('Seluruh daftar siswa lama akan dihapus dan diganti. Lanjutkan?'))return;
+  msg('#sm2','Mengirim...');$('#skirim').disabled=true;
+  const j=await api('admin_simpan_siswa',{p_password:PW,p_siswa:SISWA,p_ganti:$('#sganti').checked});
+  if(j.ok){msg('#sm2','Tersimpan. Total siswa terdaftar: '+j.total+'.',1);muatSiswa()}else{msg('#sm2',pesanErr(j),0);$('#skirim').disabled=false}
+};
+
+$('#buat').onclick=async()=>{
+  const id=Number($('#sm').value),mp=MP.find(x=>x.id===id),bad=t=>msg('#gm',t,0);
+  if(!id)return bad('Pilih mata pelajaran dulu.');
+  if(mp.hasil>0&&!confirm('Mata pelajaran ini sudah punya '+mp.hasil+' hasil siswa. Mengganti soal bisa membuat nilai lama tidak cocok. Lanjutkan?'))return;
+  msg('#gm','Mengirim...');$('#buat').disabled=true;
+  const j=await api('simpan_soal',{p_password:PW,p_mapel_id:id,p_soal:GS.map(x=>({id:x.id,t:x.t,o:x.o,kunci:GK[x.id]}))});
+  if(j.ok){msg('#gm',j.jumlah+' soal tersimpan untuk "'+mp.nama+'". Siswa memilih mata pelajaran ini lalu memasukkan token '+mp.token+'.',1);muatMapel()}
+  else bad(pesanErr(j));
   $('#buat').disabled=!GS.length;
 };
+
+let RUJ='rekap';
 $('#muat').onclick=async()=>{
-  const m=$('#rm'),bad=t=>{m.className='msg bad';m.textContent=t};
-  if(!gpw())return bad('Isi password admin di bagian atas.');
-  m.className='msg';m.textContent='Memuat...';
-  try{
-    const j=await rpc('lihat_hasil',{p_password:gpw()});
-    if(!j.ok)return bad(j.error||j.message||'Gagal memuat hasil.');
-    RUJ=j.ujian;
-    ROWS=j.hasil.map(h=>({NIS:h.nis,Nama:h.nama,Benar:h.benar,Dijawab:h.dijawab,Nilai:Number(h.nilai),Selesai:new Date(h.selesai).toLocaleString('id-ID')}));
-    const tw=$('#rt');tw.innerHTML='';
-    if(ROWS.length){
-      const tb=document.createElement('table');tb.innerHTML='<tr><th>NIS</th><th>Nama</th><th>Benar</th><th>Nilai</th></tr>';
-      ROWS.forEach(r=>{const x=tb.insertRow();[r.NIS,r.Nama,r.Benar+'/'+j.total,r.Nilai].forEach(v=>{x.insertCell().textContent=v})});tw.append(tb);
-    }
-    const avg=ROWS.length?Math.round(ROWS.reduce((a,r)=>a+r.Nilai,0)/ROWS.length*100)/100:0;
-    m.className='msg '+(ROWS.length?'ok':'bad');
-    m.textContent=ROWS.length?'Ujian "'+j.ujian+'": '+ROWS.length+' siswa sudah mengirim, rata-rata '+avg+'.':'Belum ada siswa yang mengirim jawaban untuk ujian "'+j.ujian+'".';
-    $('#xl').disabled=!ROWS.length;
-  }catch(e){bad('Gagal terhubung ke server. Periksa internet dan config.js.')}
+  const bad=t=>msg('#rm',t,0),v=$('#rsel').value;
+  if(PERAN==='guru'&&!v)return bad('Pilih mata pelajaran dulu.');
+  msg('#rm','Memuat...');
+  const j=await api('lihat_hasil',{p_password:PW,p_mapel_id:v?Number(v):null});
+  if(!j.ok)return bad(pesanErr(j));
+  const m=MP.find(x=>String(x.id)===v);RUJ=m?m.nama:'semua';
+  ROWS=j.hasil.map(h=>({Mapel:h.mapel,Kelas:h.kelas,NIS:h.nis,Nama:h.nama,Benar:h.benar,Total:h.total,Dijawab:h.dijawab,Nilai:Number(h.nilai),Selesai:new Date(h.selesai).toLocaleString('id-ID')}));
+  const tw=$('#rt');tw.innerHTML='';
+  if(ROWS.length){
+    const tb=document.createElement('table');tb.innerHTML='<tr><th>Mapel</th><th>Kelas</th><th>NIS</th><th>Nama</th><th>Benar</th><th>Nilai</th></tr>';
+    ROWS.forEach(r=>{const x=tb.insertRow();[r.Mapel,r.Kelas,r.NIS,r.Nama,r.Benar+'/'+r.Total,r.Nilai].forEach(t=>{x.insertCell().textContent=t})});tw.append(tb);
+  }
+  const avg=ROWS.length?Math.round(ROWS.reduce((a,r)=>a+r.Nilai,0)/ROWS.length*100)/100:0;
+  msg('#rm',ROWS.length?ROWS.length+' hasil, rata-rata '+avg+'. Hanya siswa yang sudah mengirim jawaban yang tampil.':'Belum ada siswa yang mengirim jawaban.',ROWS.length?1:0);
+  $('#xl').disabled=!ROWS.length;
 };
 $('#xl').onclick=()=>{
   if(typeof XLSX==='undefined'){alert('Pembaca Excel belum termuat. Buka halaman ini sekali dengan internet.');return}
@@ -334,8 +476,17 @@ $('#xl').onclick=()=>{
   XLSX.writeFile(wb,'rekap-'+slug(RUJ)+'.xlsx');
 };
 
+$('#psimpan').onclick=async()=>{
+  const a=$('#pa').value.trim(),g=$('#pg').value.trim();
+  if(!a&&!g)return msg('#pm','Isi salah satu password baru.',0);
+  const j=await api('admin_ganti_password',{p_password:PW,p_admin_baru:a,p_guru_baru:g});
+  if(!j.ok)return msg('#pm',pesanErr(j),0);
+  if(a)PW=a;$('#pa').value=$('#pg').value='';msg('#pm','Password tersimpan.',1);
+};
+
 /* ===== mulai ===== */
 if(S&&PAKET){route();trySend()}
+isiMapel();
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 </script>
 </body>

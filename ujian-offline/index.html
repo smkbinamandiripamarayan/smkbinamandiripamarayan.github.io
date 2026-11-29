@@ -60,15 +60,6 @@ summary{cursor:pointer;font-weight:600;margin-top:12px}
   <button class="btn alt" id="hGuru">Saya guru</button>
 </main></section>
 
-<section id="impor"><main>
-  <h1>Unduh soal ujian</h1>
-  <p class="mut">Lakukan sekali saat HP terhubung ke wifi atau data. Setelah itu ujian bisa dikerjakan tanpa internet.</p>
-  <label for="utok">Token ujian</label><input id="utok" autocomplete="off" autocapitalize="characters">
-  <p class="err" id="ierr" role="alert"></p>
-  <button class="btn" id="unduhbtn">Unduh soal</button>
-  <button class="btn alt" data-home>Kembali</button>
-</main></section>
-
 <section id="login"><main>
   <h1 id="jdl"></h1>
   <p class="mut" id="sub"></p>
@@ -77,8 +68,8 @@ summary{cursor:pointer;font-weight:600;margin-top:12px}
   <label for="tok">Token ujian</label><input id="tok" autocomplete="off" autocapitalize="characters">
   <p class="err" id="err" role="alert"></p>
   <button class="btn" id="mulai">Mulai ujian</button>
-  <button class="btn alt" id="ulang">Unduh ulang soal</button>
-  <p class="mut" style="margin-top:16px">Ujian berjalan tanpa internet. Jawaban tersimpan otomatis di HP ini. Setelah selesai, jawaban dikirim ke guru saat HP terhubung internet.</p>
+  <button class="btn alt" id="ulang">Ambil ulang soal</button>
+  <p class="mut" style="margin-top:16px">Soal otomatis diambil saat pertama kali menekan Mulai ujian (perlu internet sekali saja). Setelah itu ujian berjalan tanpa internet. Jawaban tersimpan otomatis di HP ini dan dikirim ke guru saat HP terhubung internet.</p>
 </main></section>
 
 <section id="ujian">
@@ -162,21 +153,23 @@ const order=()=>shuf(PAKET.soal.map((_,i)=>i),S.nis);
 $('#hSiswa').onclick=route;
 $('#hGuru').onclick=()=>show('guru');
 
-$('#unduhbtn').onclick=async()=>{
-  const e=$('#ierr');e.textContent='Mengunduh...';
-  try{
-    const j=await rpc('ambil_soal',{p_token:$('#utok').value.trim()});
-    if(!j.ok){e.textContent=j.error||j.message||'Gagal mengunduh soal.';return}
-    const p={id:slug(j.konfig.ujian),ujian:j.konfig.ujian,kelas:j.konfig.kelas,durasiMenit:j.konfig.durasiMenit,token:j.konfig.token,soal:j.soal};
-    sv('ujian:paket',p);PAKET=p;S=ld('ujian:s:'+p.id);e.textContent='';route();
-  }catch(x){e.textContent='Tidak ada koneksi. Hidupkan data atau wifi, lalu coba lagi.'}
-};
-
-$('#mulai').onclick=()=>{
-  const nis=$('#nis').value.trim(),nama=$('#nama').value.trim(),tok=$('#tok').value.trim(),err=m=>$('#err').textContent=m;
+$('#mulai').onclick=async()=>{
+  const nis=$('#nis').value.trim(),nama=$('#nama').value.trim(),tok=$('#tok').value.trim(),err=m=>$('#err').textContent=m,btn=$('#mulai');
   if(!nis||!nama)return err('Isi NIS dan nama lengkap.');
-  if(tok.toUpperCase()!==String(PAKET.token).toUpperCase())return err('Token salah. Tanyakan token ke pengawas.');
+  if(!tok)return err('Isi token ujian.');
   if(S&&S.nis!==nis&&!S.dikirim)return err('HP ini masih menyimpan ujian siswa lain yang belum dikirim.');
+  if(!PAKET||tok.toUpperCase()!==String(PAKET.token).toUpperCase()){
+    if(S&&!S.dikirim)return err('Token salah. Tanyakan token ke pengawas.');
+    btn.disabled=true;err('Mengambil soal...');
+    try{
+      const j=await rpc('ambil_soal',{p_token:tok});
+      if(!j.ok){btn.disabled=false;return err(j.error||j.message||'Gagal mengambil soal.')}
+      const p={id:slug(j.konfig.ujian),ujian:j.konfig.ujian,kelas:j.konfig.kelas,durasiMenit:j.konfig.durasiMenit,token:j.konfig.token,soal:j.soal};
+      sv('ujian:paket',p);PAKET=p;S=ld('ujian:s:'+p.id);
+    }catch(x){btn.disabled=false;return err('Belum ada koneksi. Pertama kali, HP perlu internet untuk mengambil soal. Hidupkan data atau wifi, lalu tekan Mulai ujian lagi.')}
+    btn.disabled=false;
+    if(S&&S.nis!==nis&&!S.dikirim)return err('HP ini masih menyimpan ujian siswa lain yang belum dikirim.');
+  }
   if(!S||S.nis!==nis){const now=Date.now();S={nis,nama,mulai:now,akhir:now+PAKET.durasiMenit*60000,cur:0,jawab:{},status:'ujian'};save()}
   err('');route();
 };
@@ -252,7 +245,7 @@ $('#simpan').onclick=()=>{unduh(new File([JSON.stringify(hasilObj())],namaHasil(
 $('#ganti').onclick=()=>{if(!confirm('Hapus data siswa ini dari HP?'))return;try{localStorage.removeItem('ujian:s:'+PAKET.id)}catch(e){}S=null;$('#nis').value=$('#nama').value=$('#tok').value='';route()};
 
 function route(){
-  if(!PAKET)return show('impor');
+  if(!PAKET){$('#jdl').textContent='Ujian Offline';$('#sub').textContent='Isi data dan token ujian, lalu tekan Mulai ujian.';return show('login')}
   $('#jdl').textContent=PAKET.ujian;$('#sub').textContent=PAKET.kelas+' · '+PAKET.durasiMenit+' menit · '+PAKET.soal.length+' soal';
   if(!S)return show('login');
   if(S.status==='ujian'){show('ujian');render();tick()}else{show('selesai');renderDone()}

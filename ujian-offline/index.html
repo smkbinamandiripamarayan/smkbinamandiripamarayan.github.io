@@ -1,0 +1,374 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#1D4ED8">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon.svg">
+<title>Ujian Offline</title>
+<style>
+:root{--bg:#F1F5F9;--card:#fff;--ink:#0F172A;--mut:#475569;--line:#CBD5E1;--acc:#1D4ED8;--accT:#fff;--ok:#15803D;--warn:#B45309;--sel:#DBEAFE}
+@media(prefers-color-scheme:dark){:root{--bg:#0B1220;--card:#131C2E;--ink:#E6ECF5;--mut:#9AA8BD;--line:#2A3650;--acc:#6EA0FF;--accT:#0B1220;--ok:#4ADE80;--warn:#FBBF24;--sel:#1C2D52}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+main{max-width:640px;margin:0 auto;padding:16px}
+section{display:none}section.on{display:block}
+h1{font-size:1.4rem;line-height:1.25;margin:8px 0 4px}h2{font-size:1.1rem;margin:0 0 8px}
+.mut{color:var(--mut);margin:0 0 14px}
+label{display:block;font-weight:600;margin:12px 0 5px}
+input,select,textarea{width:100%;font:inherit;padding:11px;border:1.5px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink)}
+textarea{min-height:100px;font:.85rem ui-monospace,Menlo,Consolas,monospace}
+button,.btn{font:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,summary:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.btn{display:block;width:100%;padding:13px;margin-top:12px;border-radius:10px;border:1.5px solid var(--acc);background:var(--acc);color:var(--accT);font-weight:600;text-align:center;text-decoration:none}
+.btn.alt{background:transparent;color:var(--acc)}
+.btn:disabled{opacity:.4;cursor:default}
+.err{color:var(--warn);min-height:1.5em;margin:10px 0 0;font-weight:600}
+.box{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;margin:14px 0}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}
+@media(max-width:480px){.row{grid-template-columns:1fr}}
+.msg{font-weight:600;margin:10px 0 0}.msg.ok{color:var(--ok)}.msg.bad{color:var(--warn)}
+.tw{overflow-x:auto;margin-top:10px}
+table{border-collapse:collapse;width:100%;font-size:.88rem}
+th,td{border:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top}
+th{background:var(--sel)}
+ul{margin:8px 0;padding-left:20px;color:var(--warn)}
+summary{cursor:pointer;font-weight:600;margin-top:12px}
+.bar{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);padding:calc(10px + env(safe-area-inset-top)) 16px 10px;margin:calc(-1 * env(safe-area-inset-top)) 0 0}
+.bar div{max-width:640px;margin:0 auto;display:flex;justify-content:space-between;align-items:center;gap:12px}
+#timer{font-variant-numeric:tabular-nums;font-weight:700;font-size:1.15rem}#timer.low{color:var(--warn)}
+.q{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;margin:16px 0;font-size:1.05rem}
+.opt{display:flex;gap:12px;align-items:flex-start;width:100%;text-align:left;padding:12px 14px;margin-bottom:10px;border:1.5px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink)}
+.opt b{flex:none;width:28px;height:28px;border-radius:50%;border:1.5px solid var(--line);display:grid;place-items:center;font-size:.9rem}
+.opt[aria-pressed=true]{border-color:var(--acc);background:var(--sel)}
+.opt[aria-pressed=true] b{background:var(--acc);border-color:var(--acc);color:var(--accT)}
+.nav{display:flex;gap:10px}.nav .btn{margin-top:0}
+#grid{display:none;grid-template-columns:repeat(auto-fill,minmax(44px,1fr));gap:8px;margin-top:14px}#grid.on{display:grid}
+#grid button{padding:10px 0;border:1.5px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink)}
+#grid button.d{background:var(--sel);border-color:var(--acc)}#grid button.c{outline:3px solid var(--acc)}
+.st{padding:12px;border-radius:10px;border:1.5px solid var(--line);background:var(--card);font-weight:600}
+.st.ok{color:var(--ok);border-color:var(--ok)}.st.warn{color:var(--warn);border-color:var(--warn)}
+</style>
+</head>
+<body>
+
+<section id="home" class="on"><main>
+  <h1>Ujian Offline</h1>
+  <p class="mut">Ujian di HP tanpa internet. Pilih peran Anda.</p>
+  <button class="btn" id="hSiswa">Saya siswa</button>
+  <button class="btn alt" id="hGuru">Saya guru</button>
+</main></section>
+
+<section id="impor"><main>
+  <h1>Unduh soal ujian</h1>
+  <p class="mut">Lakukan sekali saat HP terhubung ke wifi atau data. Setelah itu ujian bisa dikerjakan tanpa internet.</p>
+  <label for="utok">Token ujian</label><input id="utok" autocomplete="off" autocapitalize="characters">
+  <p class="err" id="ierr" role="alert"></p>
+  <button class="btn" id="unduhbtn">Unduh soal</button>
+  <button class="btn alt" data-home>Kembali</button>
+</main></section>
+
+<section id="login"><main>
+  <h1 id="jdl"></h1>
+  <p class="mut" id="sub"></p>
+  <label for="nis">NIS</label><input id="nis" inputmode="numeric" autocomplete="off">
+  <label for="nama">Nama lengkap</label><input id="nama" autocomplete="off">
+  <label for="tok">Token ujian</label><input id="tok" autocomplete="off" autocapitalize="characters">
+  <p class="err" id="err" role="alert"></p>
+  <button class="btn" id="mulai">Mulai ujian</button>
+  <button class="btn alt" id="ulang">Unduh ulang soal</button>
+  <p class="mut" style="margin-top:16px">Ujian berjalan tanpa internet. Jawaban tersimpan otomatis di HP ini. Setelah selesai, jawaban dikirim ke guru saat HP terhubung internet.</p>
+</main></section>
+
+<section id="ujian">
+  <div class="bar"><div><span id="no"></span><span id="timer"></span></div></div>
+  <main>
+    <p class="q" id="q"></p>
+    <div id="opts"></div>
+    <div class="nav">
+      <button class="btn alt" id="prev">Sebelumnya</button>
+      <button class="btn alt" id="daf">Daftar soal</button>
+      <button class="btn" id="next">Lanjut</button>
+    </div>
+    <div id="grid"></div>
+  </main>
+</section>
+
+<section id="selesai"><main>
+  <h2>Ujian selesai</h2>
+  <p class="mut" id="ring"></p>
+  <p class="st" id="stat" role="status"></p>
+  <button class="btn" id="kirim">Kirim jawaban ke guru</button>
+  <button class="btn alt" id="simpan">Simpan file jawaban</button>
+  <button class="btn alt" id="ganti" style="display:none">Siswa berikutnya</button>
+</main></section>
+
+<section id="guru"><main>
+  <button class="btn alt" data-home style="margin:0 0 8px">Kembali</button>
+  <h1>Mode guru</h1>
+  <div class="box"><label for="gpw" style="margin-top:0">Password admin</label>
+    <input id="gpw" type="password" autocomplete="off">
+    <p class="mut" style="margin:6px 0 0">Password yang Anda tulis di supabase.sql.</p></div>
+  <div class="box">
+    <h2>1. Kirim soal ke server</h2>
+    <div class="row">
+      <div><label for="nm">Nama ujian</label><input id="nm" value="Latihan Ujian"></div>
+      <div><label for="kl">Kelas</label><input id="kl" value="XII MPLB"></div>
+      <div><label for="du">Durasi (menit)</label><input id="du" type="number" value="90" min="5"></div>
+      <div><label for="tk">Token ujian</label><input id="tk" value="MPLB2026"></div>
+    </div>
+    <a class="btn alt" href="template-soal.xlsx" download>Unduh template soal</a>
+    <label for="fx">Unggah soal yang sudah diisi (.xlsx)</label>
+    <input id="fx" type="file" accept=".xlsx,.xls">
+    <details>
+      <summary>Belum punya soal? Buat dengan AI</summary>
+      <p class="mut" style="margin-top:8px">Salin prompt, tempel di Claude, lalu tempel balasannya di bawah. Periksa soalnya sebelum dipakai.</p>
+      <div class="row">
+        <div><label for="tp">Topik</label><input id="tp" placeholder="Contoh: Kearsipan"></div>
+        <div><label for="jm">Jumlah soal</label><input id="jm" type="number" value="40" min="5" max="60"></div>
+      </div>
+      <button class="btn alt" id="salin">Salin prompt</button>
+      <a class="btn alt" id="buka" href="https://claude.ai/new" target="_blank" rel="noopener">Buka Claude</a>
+      <label for="hasil">Tempel balasan Claude</label>
+      <textarea id="hasil" placeholder='[{"soal":"...","a":"...","b":"...","c":"...","d":"...","kunci":"B"}]'></textarea>
+      <button class="btn" id="pakai">Pakai soal dari AI</button>
+    </details>
+    <p class="msg" id="gm" role="status"></p>
+    <div id="cek"></div>
+    <button class="btn" id="buat" disabled>Kirim soal ke server</button>
+  </div>
+  <div class="box">
+    <h2>2. Rekap hasil</h2>
+    <button class="btn" id="muat">Muat hasil dari server</button>
+    <p class="msg" id="rm" role="status"></p>
+    <div class="tw" id="rt"></div>
+    <button class="btn alt" id="xl" disabled>Unduh rekap Excel</button>
+  </div>
+</main></section>
+
+<script src="config.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script>
+const $=s=>document.querySelector(s),L='ABCDE';
+const ld=k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}};
+const sv=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+function show(id){document.querySelectorAll('section').forEach(s=>s.classList.toggle('on',s.id===id));scrollTo(0,0)}
+document.querySelectorAll('[data-home]').forEach(b=>b.onclick=()=>show('home'));
+
+function rng(seed){let h=1779033703^seed.length;for(let i=0;i<seed.length;i++){h=Math.imul(h^seed.charCodeAt(i),3432918353);h=h<<13|h>>>19}let a=h;return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function shuf(arr,seed){const r=rng(String(seed)),a=arr.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+const slug=t=>t.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')||'ujian';
+function unduh(f){const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=f.name;a.click()}
+async function bagikan(obj,nama,judul){ // file .txt agar bisa dibagikan ke WhatsApp
+  const f=new File([JSON.stringify(obj)],nama,{type:'text/plain'});
+  try{if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:judul});return 'dibagikan'}}
+  catch(e){if(e.name==='AbortError')return 'batal'}
+  unduh(f);return 'diunduh';
+}
+
+/* ================= SISWA ================= */
+let PAKET=ld('ujian:paket'),S=PAKET?ld('ujian:s:'+PAKET.id):null;
+const save=()=>sv('ujian:s:'+PAKET.id,S);
+const order=()=>shuf(PAKET.soal.map((_,i)=>i),S.nis);
+
+$('#hSiswa').onclick=route;
+$('#hGuru').onclick=()=>show('guru');
+
+$('#unduhbtn').onclick=async()=>{
+  const e=$('#ierr');e.textContent='Mengunduh...';
+  try{
+    const j=await rpc('ambil_soal',{p_token:$('#utok').value.trim()});
+    if(!j.ok){e.textContent=j.error||j.message||'Gagal mengunduh soal.';return}
+    const p={id:slug(j.konfig.ujian),ujian:j.konfig.ujian,kelas:j.konfig.kelas,durasiMenit:j.konfig.durasiMenit,token:j.konfig.token,soal:j.soal};
+    sv('ujian:paket',p);PAKET=p;S=ld('ujian:s:'+p.id);e.textContent='';route();
+  }catch(x){e.textContent='Tidak ada koneksi. Hidupkan data atau wifi, lalu coba lagi.'}
+};
+
+$('#mulai').onclick=()=>{
+  const nis=$('#nis').value.trim(),nama=$('#nama').value.trim(),tok=$('#tok').value.trim(),err=m=>$('#err').textContent=m;
+  if(!nis||!nama)return err('Isi NIS dan nama lengkap.');
+  if(tok.toUpperCase()!==String(PAKET.token).toUpperCase())return err('Token salah. Tanyakan token ke pengawas.');
+  if(S&&S.nis!==nis&&!S.dikirim)return err('HP ini masih menyimpan ujian siswa lain yang belum dikirim.');
+  if(!S||S.nis!==nis){const now=Date.now();S={nis,nama,mulai:now,akhir:now+PAKET.durasiMenit*60000,cur:0,jawab:{},status:'ujian'};save()}
+  err('');route();
+};
+$('#ulang').onclick=()=>{
+  if(S&&!S.dikirim)return alert('Selesaikan ujian dan kirim jawaban dulu.');
+  try{localStorage.removeItem('ujian:paket')}catch(e){}PAKET=null;S=null;route();
+};
+
+const fmt=ms=>{const s=Math.ceil(ms/1000),h=Math.floor(s/3600),m=Math.floor(s%3600/60),d=s%60,p=n=>String(n).padStart(2,'0');return(h?h+':':'')+p(m)+':'+p(d)};
+function tick(){
+  if(!S||S.status!=='ujian')return;
+  const l=Math.max(0,S.akhir-Date.now());
+  $('#timer').textContent=fmt(l);$('#timer').classList.toggle('low',l<300000);
+  if(l===0)finish();
+}
+setInterval(tick,1000);
+
+function render(){
+  const N=PAKET.soal.length,od=order(),q=PAKET.soal[od[S.cur]];
+  $('#no').textContent='Soal '+(S.cur+1)+' dari '+N;
+  $('#q').textContent=q.t;
+  const box=$('#opts');box.innerHTML='';
+  shuf(q.o.map((_,i)=>i),S.nis+'#'+q.id).forEach((oi,pos)=>{
+    const Lt=L[oi],b=document.createElement('button');
+    b.className='opt';b.setAttribute('aria-pressed',S.jawab[q.id]===Lt);
+    b.innerHTML='<b></b><span></span>';b.firstChild.textContent=L[pos];b.lastChild.textContent=q.o[oi];
+    b.onclick=()=>{S.jawab[q.id]=Lt;save();render()};
+    box.append(b);
+  });
+  $('#prev').disabled=S.cur===0;
+  $('#next').textContent=S.cur===N-1?'Selesai':'Lanjut';
+  const g=$('#grid');g.innerHTML='';
+  od.forEach((si,i)=>{const b=document.createElement('button');b.textContent=i+1;
+    b.className=(S.jawab[PAKET.soal[si].id]?'d ':'')+(i===S.cur?'c':'');
+    b.onclick=()=>{S.cur=i;save();g.classList.remove('on');render();scrollTo(0,0)};g.append(b)});
+}
+$('#prev').onclick=()=>{S.cur--;save();render();scrollTo(0,0)};
+$('#next').onclick=()=>{
+  if(S.cur<PAKET.soal.length-1){S.cur++;save();render();scrollTo(0,0);return}
+  const k=PAKET.soal.length-Object.keys(S.jawab).length;
+  if(confirm(k?'Masih ada '+k+' soal belum dijawab. Selesaikan ujian?':'Selesaikan ujian dan kunci jawaban?'))finish();
+};
+$('#daf').onclick=()=>$('#grid').classList.toggle('on');
+
+function finish(){if(S.status!=='ujian')return;S.status='selesai';S.selesai=Date.now();save();route();trySend()}
+
+const hasilObj=()=>({v:1,paketId:PAKET.id,ujian:PAKET.ujian,kelas:PAKET.kelas,nis:S.nis,nama:S.nama,
+  mulai:new Date(S.mulai).toISOString(),selesai:new Date(S.selesai).toISOString(),jawab:S.jawab});
+const namaHasil=()=>'jawaban-'+S.nis+'-'+slug(PAKET.ujian)+'.txt';
+
+let busy=false,pesan='';
+function renderDone(){
+  $('#ring').textContent='Dijawab '+Object.keys(S.jawab).length+' dari '+PAKET.soal.length+' soal.';
+  const st=$('#stat');st.className='st '+(S.dikirim?'ok':'warn');
+  st.textContent=S.dikirim?'Jawaban sudah terkirim ke guru. Kamu boleh menutup aplikasi.':(pesan||'Jawaban belum terkirim. Hidupkan data atau wifi, lalu tekan Kirim jawaban.');
+  $('#kirim').style.display=S.dikirim?'none':'block';
+  $('#ganti').style.display=S.dikirim?'block':'none';
+}
+async function trySend(){
+  if(!S||S.status!=='selesai'||S.dikirim||busy)return;
+  if(!navigator.onLine){pesan='Belum ada koneksi. Hidupkan data atau wifi, lalu tekan Kirim jawaban.';return renderDone()}
+  busy=true;pesan='Mengirim jawaban...';renderDone();
+  try{
+    const j=await rpc('kirim_hasil',{p_ujian:PAKET.ujian,p_kelas:PAKET.kelas,p_nis:S.nis,p_nama:S.nama,
+      p_mulai:new Date(S.mulai).toISOString(),p_selesai:new Date(S.selesai).toISOString(),p_jawab:S.jawab});
+    if(j.ok){S.dikirim=true;save();pesan=''}else pesan='Server menolak: '+(j.error||j.message||'coba lagi.');
+  }catch(e){pesan='Pengiriman gagal. Periksa koneksi, lalu tekan Kirim jawaban.'}
+  busy=false;renderDone();
+}
+$('#kirim').onclick=trySend;
+addEventListener('online',trySend);
+$('#simpan').onclick=()=>{unduh(new File([JSON.stringify(hasilObj())],namaHasil(),{type:'text/plain'}))};
+$('#ganti').onclick=()=>{if(!confirm('Hapus data siswa ini dari HP?'))return;try{localStorage.removeItem('ujian:s:'+PAKET.id)}catch(e){}S=null;$('#nis').value=$('#nama').value=$('#tok').value='';route()};
+
+function route(){
+  if(!PAKET)return show('impor');
+  $('#jdl').textContent=PAKET.ujian;$('#sub').textContent=PAKET.kelas+' · '+PAKET.durasiMenit+' menit · '+PAKET.soal.length+' soal';
+  if(!S)return show('login');
+  if(S.status==='ujian'){show('ujian');render();tick()}else{show('selesai');renderDone()}
+}
+
+/* ================= GURU ================= */
+let GS=[],GK={},ROWS=[];
+function olah(baris){
+  const err=[];GS=[];GK={};
+  baris.forEach((b,i)=>{
+    const n=i+1,t=String(b.soal||'').trim(),o=b.o.map(x=>String(x==null?'':x).trim());
+    const k=String(b.kunci||'').trim().toUpperCase();
+    while(o.length&&!o[o.length-1])o.pop();
+    if(!t)return err.push('Soal '+n+': teks soal kosong.');
+    if(o.length<2)return err.push('Soal '+n+': minimal ada 2 pilihan.');
+    if(o.some(x=>!x))return err.push('Soal '+n+': ada pilihan kosong di tengah (isi berurutan).');
+    if(!k||L.indexOf(k)<0||L.indexOf(k)>=o.length)return err.push('Soal '+n+': kunci "'+k+'" tidak cocok dengan pilihan yang ada.');
+    GS.push({id:n,t,o});GK[n]=k;
+  });
+  const box=$('#cek'),m=$('#gm');box.innerHTML='';
+  if(err.length){
+    m.className='msg bad';m.textContent=err.length+' masalah ditemukan. Perbaiki file lalu unggah ulang.';GS=[];
+    const ul=document.createElement('ul');err.slice(0,15).forEach(e=>{const li=document.createElement('li');li.textContent=e;ul.append(li)});box.append(ul);
+  }else if(!GS.length){m.className='msg bad';m.textContent='Tidak ada soal yang terbaca.'}
+  else{
+    m.className='msg ok';const d={};Object.values(GK).forEach(k=>d[k]=(d[k]||0)+1);
+    m.textContent=GS.length+' soal siap. Sebaran kunci: '+Object.keys(d).sort().map(k=>k+'='+d[k]).join(', ')+'.';
+    const tw=document.createElement('div'),tb=document.createElement('table');tw.className='tw';
+    tb.innerHTML='<tr><th>No</th><th>Soal</th><th>Kunci</th></tr>';
+    GS.slice(0,3).forEach(s=>{const r=tb.insertRow();[s.id,s.t,GK[s.id]].forEach(v=>{r.insertCell().textContent=v})});
+    tw.append(tb);box.append(tw);
+  }
+  $('#buat').disabled=!GS.length;
+}
+$('#fx').onchange=async e=>{
+  const f=e.target.files[0];if(!f)return;
+  try{
+    if(typeof XLSX==='undefined')throw new Error('pembaca Excel belum termuat. Buka halaman ini sekali dengan internet.');
+    const wb=XLSX.read(await f.arrayBuffer(),{type:'array'}),ws=wb.Sheets['Soal']||wb.Sheets[wb.SheetNames[0]];
+    const rows=XLSX.utils.sheet_to_json(ws,{header:1,defval:''}),h=rows[0].map(x=>String(x).trim().toLowerCase()),ix=n=>h.indexOf(n);
+    if(ix('soal')<0||ix('a')<0||ix('b')<0||ix('kunci')<0)throw new Error('judul kolom tidak cocok. Gunakan template yang disediakan.');
+    olah(rows.slice(1).filter(r=>String(r[ix('soal')]).trim()!=='').map(r=>({soal:r[ix('soal')],o:[...L].map(c=>ix(c.toLowerCase())<0?'':r[ix(c.toLowerCase())]),kunci:r[ix('kunci')]})));
+  }catch(x){$('#gm').className='msg bad';$('#gm').textContent='File tidak bisa dibaca: '+x.message}
+};
+
+const prompt_=()=>'Buatkan '+($('#jm').value||40)+' soal pilihan ganda untuk siswa kelas XII SMK jurusan Manajemen Perkantoran dan Layanan Bisnis (MPLB) dengan topik: '+($('#tp').value.trim()||'(isi topik)')+'. Setiap soal punya 4 pilihan (A, B, C, D) dan tepat satu jawaban benar. Sebarkan jawaban benar secara merata di A, B, C, dan D. Pengecoh harus masuk akal dan pilihan dibuat singkat. Keluarkan HANYA array JSON tanpa teks lain, dengan format: [{"soal":"...","a":"...","b":"...","c":"...","d":"...","kunci":"B"}]';
+$('#tp').oninput=()=>$('#buka').href='https://claude.ai/new?q='+encodeURIComponent(prompt_());
+$('#salin').onclick=async()=>{
+  try{await navigator.clipboard.writeText(prompt_());$('#gm').className='msg ok';$('#gm').textContent='Prompt tersalin. Tempel di Claude.'}
+  catch(e){$('#hasil').value=prompt_();$('#gm').className='msg ok';$('#gm').textContent='Salin prompt dari kotak, tempel di Claude, lalu ganti isi kotak dengan balasannya.'}
+};
+$('#pakai').onclick=()=>{
+  try{
+    let t=$('#hasil').value.replace(/```json|```/g,'');t=t.slice(t.indexOf('['),t.lastIndexOf(']')+1);
+    olah(JSON.parse(t).map(x=>({soal:x.soal,o:[x.a,x.b,x.c,x.d,x.e||''],kunci:x.kunci})));
+  }catch(e){$('#gm').className='msg bad';$('#gm').textContent='Balasan AI tidak bisa dibaca sebagai JSON. Minta Claude mengulang dengan format yang diminta.'}
+};
+
+const gpw=()=>$('#gpw').value;
+let RUJ='ujian';
+$('#buat').onclick=async()=>{
+  const nm=$('#nm').value.trim(),tk=$('#tk').value.trim(),m=$('#gm'),bad=t=>{m.className='msg bad';m.textContent=t};
+  if(!gpw())return bad('Isi password admin di bagian atas.');
+  if(!nm||tk.length<4)return bad('Isi nama ujian dan token (minimal 4 karakter).');
+  m.className='msg';m.textContent='Mengirim...';$('#buat').disabled=true;
+  try{
+    const j=await rpc('simpan_soal',{p_password:gpw(),p_ujian:nm,p_kelas:$('#kl').value.trim(),p_durasi:Number($('#du').value)||90,p_token:tk,
+      p_soal:GS.map(x=>({id:x.id,t:x.t,o:x.o,kunci:GK[x.id]}))});
+    if(j.ok){m.className='msg ok';m.textContent=j.jumlah+' soal tersimpan di server. Siswa bisa mengunduh soal dengan token '+tk+'.'}
+    else bad(j.error||j.message||'Gagal menyimpan.');
+  }catch(e){bad('Gagal terhubung ke server. Periksa internet dan config.js.')}
+  $('#buat').disabled=!GS.length;
+};
+$('#muat').onclick=async()=>{
+  const m=$('#rm'),bad=t=>{m.className='msg bad';m.textContent=t};
+  if(!gpw())return bad('Isi password admin di bagian atas.');
+  m.className='msg';m.textContent='Memuat...';
+  try{
+    const j=await rpc('lihat_hasil',{p_password:gpw()});
+    if(!j.ok)return bad(j.error||j.message||'Gagal memuat hasil.');
+    RUJ=j.ujian;
+    ROWS=j.hasil.map(h=>({NIS:h.nis,Nama:h.nama,Benar:h.benar,Dijawab:h.dijawab,Nilai:Number(h.nilai),Selesai:new Date(h.selesai).toLocaleString('id-ID')}));
+    const tw=$('#rt');tw.innerHTML='';
+    if(ROWS.length){
+      const tb=document.createElement('table');tb.innerHTML='<tr><th>NIS</th><th>Nama</th><th>Benar</th><th>Nilai</th></tr>';
+      ROWS.forEach(r=>{const x=tb.insertRow();[r.NIS,r.Nama,r.Benar+'/'+j.total,r.Nilai].forEach(v=>{x.insertCell().textContent=v})});tw.append(tb);
+    }
+    const avg=ROWS.length?Math.round(ROWS.reduce((a,r)=>a+r.Nilai,0)/ROWS.length*100)/100:0;
+    m.className='msg '+(ROWS.length?'ok':'bad');
+    m.textContent=ROWS.length?'Ujian "'+j.ujian+'": '+ROWS.length+' siswa sudah mengirim, rata-rata '+avg+'.':'Belum ada siswa yang mengirim jawaban untuk ujian "'+j.ujian+'".';
+    $('#xl').disabled=!ROWS.length;
+  }catch(e){bad('Gagal terhubung ke server. Periksa internet dan config.js.')}
+};
+$('#xl').onclick=()=>{
+  if(typeof XLSX==='undefined'){alert('Pembaca Excel belum termuat. Buka halaman ini sekali dengan internet.');return}
+  const wb=XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(ROWS),'Rekap');
+  XLSX.writeFile(wb,'rekap-'+slug(RUJ)+'.xlsx');
+};
+
+/* ===== mulai ===== */
+if(S&&PAKET){route();trySend()}
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+</script>
+</body>
+</html>

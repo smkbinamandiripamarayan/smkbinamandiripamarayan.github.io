@@ -209,7 +209,7 @@ function isiMapel(){
 async function muatDaftar(){
   isiMapel();
   if(!navigator.onLine)return;
-  try{const j=await rpc('daftar_mapel_publik',{});if(j&&j.ok){MPL=j.mapel;sv('ujian:mapel',MPL);isiMapel()}}catch(e){}
+  try{const j=await rpc('uo_daftar_mapel_publik',{});if(j&&j.ok){MPL=j.mapel;sv('ujian:mapel',MPL);isiMapel()}}catch(e){}
 }
 $('#mulai').onclick=async()=>{
   const nis=$('#nis').value.trim(),mid=$('#mp').value,tok=$('#tok').value.trim(),err=m=>$('#err').textContent=m,btn=$('#mulai');
@@ -224,7 +224,7 @@ $('#mulai').onclick=async()=>{
     }
     btn.disabled=true;err('Mengambil soal...');
     try{
-      const j=await rpc('ambil_soal',{p_mapel_id:Number(mid),p_token:tok,p_nis:nis});
+      const j=await rpc('uo_ambil_soal',{p_mapel_id:Number(mid),p_token:tok,p_nis:nis});
       if(!j.ok){btn.disabled=false;return err(j.error||j.message||'Gagal mengambil soal.')}
       const p={id:String(j.konfig.id),mapelId:j.konfig.id,ujian:j.konfig.ujian,kelas:j.konfig.kelas,durasiMenit:j.konfig.durasiMenit,token:j.konfig.token,siswa:j.siswa,soal:j.soal};
       sv('ujian:paket',p);PAKET=p;S=ld('ujian:s:'+p.id);
@@ -295,7 +295,7 @@ async function trySend(){
   if(!navigator.onLine){pesan='Belum ada koneksi. Hidupkan data atau wifi, lalu tekan Kirim jawaban.';return renderDone()}
   busy=true;pesan='Mengirim jawaban...';renderDone();
   try{
-    const j=await rpc('kirim_hasil',{p_mapel_id:PAKET.mapelId,p_token:PAKET.token,p_nis:S.nis,
+    const j=await rpc('uo_kirim_hasil',{p_mapel_id:PAKET.mapelId,p_token:PAKET.token,p_nis:S.nis,
       p_mulai:new Date(S.mulai).toISOString(),p_selesai:new Date(S.selesai).toISOString(),p_jawab:S.jawab});
     if(j.ok){S.dikirim=true;save();pesan=''}else pesan='Server menolak: '+(j.error||j.message||'coba lagi.');
   }catch(e){pesan='Pengiriman gagal. Periksa koneksi, lalu tekan Kirim jawaban.'}
@@ -360,7 +360,7 @@ let PW='',PERAN='',MP=[],EDIT=null,SISWA=[];
 $('#masuk').onclick=async()=>{
   const pw=$('#gpw').value;if(!pw)return msg('#lm','Isi password.',0);
   msg('#lm','Memeriksa...');
-  const j=await api('cek_login',{p_password:pw});
+  const j=await api('uo_cek_login',{p_password:pw});
   if(!j.ok)return msg('#lm',pesanErr(j),0);
   PW=pw;PERAN=j.peran;msg('#lm','');
   $('#gLogin').style.display='none';$('#gPanel').style.display='block';
@@ -382,7 +382,7 @@ function detailSoal(){
 }
 $('#sm').onchange=detailSoal;
 async function muatMapel(){
-  const j=await api('daftar_mapel_staf',{p_password:PW});
+  const j=await api('uo_daftar_mapel_staf',{p_password:PW});
   if(!j.ok)return msg('#mm',pesanErr(j),0);
   MP=j.mapel||[];
   isiPilih('#sm',false);isiPilih('#rsel',PERAN==='admin');detailSoal();
@@ -396,7 +396,7 @@ async function muatMapel(){
     u.onclick=()=>{EDIT=m.id;$('#mn').value=m.nama;$('#mk').value=m.kelas;$('#md').value=m.durasi;$('#mt').value=m.token;$('#ma').checked=m.aktif;$('#mbatal').style.display='block';msg('#mm','Mengubah "'+m.nama+'". Tekan Simpan setelah selesai.');scrollTo(0,0)};
     h.onclick=async()=>{
       if(!confirm('Hapus "'+m.nama+'" beserta '+m.soal+' soal dan '+m.hasil+' hasil siswa? Tidak bisa dibatalkan.'))return;
-      const j=await api('admin_hapus_mapel',{p_password:PW,p_id:m.id});
+      const j=await api('uo_admin_hapus_mapel',{p_password:PW,p_id:m.id});
       if(j.ok){msg('#mm','Mata pelajaran dihapus.',1);muatMapel()}else msg('#mm',pesanErr(j),0);
     };
     c.append(u,h);
@@ -410,13 +410,13 @@ $('#msimpan').onclick=async()=>{
   if(!nama)return msg('#mm','Isi nama mata pelajaran.',0);
   if(token.length<4)return msg('#mm','Token minimal 4 karakter.',0);
   msg('#mm','Menyimpan...');
-  const j=await api('admin_simpan_mapel',{p_password:PW,p_id:EDIT,p_nama:nama,p_kelas:$('#mk').value.trim(),p_durasi:Number($('#md').value)||90,p_token:token,p_aktif:$('#ma').checked});
+  const j=await api('uo_admin_simpan_mapel',{p_password:PW,p_id:EDIT,p_nama:nama,p_kelas:$('#mk').value.trim(),p_durasi:Number($('#md').value)||90,p_token:token,p_aktif:$('#ma').checked});
   if(!j.ok)return msg('#mm',pesanErr(j),0);
   resetMapel();msg('#mm','Tersimpan.',1);muatMapel();
 };
 
 async function muatSiswa(){
-  const j=await api('admin_lihat_siswa',{p_password:PW});
+  const j=await api('uo_admin_lihat_siswa',{p_password:PW});
   $('#sinfo').textContent=j.ok?(j.total?'Siswa terdaftar: '+j.total+' ('+j.kelas.map(k=>k.kelas+': '+k.jumlah).join(', ')+')':'Belum ada siswa terdaftar.'):'';
 }
 $('#fs').onchange=async e=>{
@@ -436,7 +436,7 @@ $('#fs').onchange=async e=>{
 $('#skirim').onclick=async()=>{
   if($('#sganti').checked&&!confirm('Seluruh daftar siswa lama akan dihapus dan diganti. Lanjutkan?'))return;
   msg('#sm2','Mengirim...');$('#skirim').disabled=true;
-  const j=await api('admin_simpan_siswa',{p_password:PW,p_siswa:SISWA,p_ganti:$('#sganti').checked});
+  const j=await api('uo_admin_simpan_siswa',{p_password:PW,p_siswa:SISWA,p_ganti:$('#sganti').checked});
   if(j.ok){msg('#sm2','Tersimpan. Total siswa terdaftar: '+j.total+'.',1);muatSiswa()}else{msg('#sm2',pesanErr(j),0);$('#skirim').disabled=false}
 };
 
@@ -445,7 +445,7 @@ $('#buat').onclick=async()=>{
   if(!id)return bad('Pilih mata pelajaran dulu.');
   if(mp.hasil>0&&!confirm('Mata pelajaran ini sudah punya '+mp.hasil+' hasil siswa. Mengganti soal bisa membuat nilai lama tidak cocok. Lanjutkan?'))return;
   msg('#gm','Mengirim...');$('#buat').disabled=true;
-  const j=await api('simpan_soal',{p_password:PW,p_mapel_id:id,p_soal:GS.map(x=>({id:x.id,t:x.t,o:x.o,kunci:GK[x.id]}))});
+  const j=await api('uo_simpan_soal',{p_password:PW,p_mapel_id:id,p_soal:GS.map(x=>({id:x.id,t:x.t,o:x.o,kunci:GK[x.id]}))});
   if(j.ok){msg('#gm',j.jumlah+' soal tersimpan untuk "'+mp.nama+'". Siswa memilih mata pelajaran ini lalu memasukkan token '+mp.token+'.',1);muatMapel()}
   else bad(pesanErr(j));
   $('#buat').disabled=!GS.length;
@@ -456,7 +456,7 @@ $('#muat').onclick=async()=>{
   const bad=t=>msg('#rm',t,0),v=$('#rsel').value;
   if(PERAN==='guru'&&!v)return bad('Pilih mata pelajaran dulu.');
   msg('#rm','Memuat...');
-  const j=await api('lihat_hasil',{p_password:PW,p_mapel_id:v?Number(v):null});
+  const j=await api('uo_lihat_hasil',{p_password:PW,p_mapel_id:v?Number(v):null});
   if(!j.ok)return bad(pesanErr(j));
   const m=MP.find(x=>String(x.id)===v);RUJ=m?m.nama:'semua';
   ROWS=j.hasil.map(h=>({Mapel:h.mapel,Kelas:h.kelas,NIS:h.nis,Nama:h.nama,Benar:h.benar,Total:h.total,Dijawab:h.dijawab,Nilai:Number(h.nilai),Selesai:new Date(h.selesai).toLocaleString('id-ID')}));
@@ -479,7 +479,7 @@ $('#xl').onclick=()=>{
 $('#psimpan').onclick=async()=>{
   const a=$('#pa').value.trim(),g=$('#pg').value.trim();
   if(!a&&!g)return msg('#pm','Isi salah satu password baru.',0);
-  const j=await api('admin_ganti_password',{p_password:PW,p_admin_baru:a,p_guru_baru:g});
+  const j=await api('uo_admin_ganti_password',{p_password:PW,p_admin_baru:a,p_guru_baru:g});
   if(!j.ok)return msg('#pm',pesanErr(j),0);
   if(a)PW=a;$('#pa').value=$('#pg').value='';msg('#pm','Password tersimpan.',1);
 };

@@ -102,52 +102,178 @@ summary{cursor:pointer;font-weight:600;margin-top:12px}
   #guru .btn{width:100%;margin-right:0}
   .gh .brand span{display:none}
 }
+
+/* ===== Tampilan peserta (gaya ANBK, modern) ===== */
+.hero{background:linear-gradient(135deg,#082F7A 0%,#1D63D8 60%,#2E8BEA 100%);color:#fff}
+.brandrow{display:flex;align-items:center;gap:12px}
+.logo{flex:none;width:44px;height:44px;border-radius:12px;background:rgba(255,255,255,.18);display:grid;place-items:center}
+.logo svg{width:26px;height:26px;stroke:#fff;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.brandrow b{display:block;font-size:1.05rem;line-height:1.2}.brandrow span{font-size:.8rem;opacity:.85}
+#home{min-height:100vh;background:var(--bg)}
+#home .hero{padding:calc(22px + env(safe-area-inset-top)) 20px 70px}
+#home .hero h1{font-size:1.9rem;margin:26px 0 6px;max-width:640px}#home .hero p{margin:0;opacity:.9;max-width:560px}
+.hw{max-width:860px;margin:-46px auto 0;padding:0 16px 30px}
+.pick{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.pcard{display:flex;flex-direction:column;gap:8px;text-align:left;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:16px;padding:20px;box-shadow:0 8px 24px rgba(15,23,42,.10);transition:transform .15s,box-shadow .15s;font:inherit;cursor:pointer}
+.pcard:hover{transform:translateY(-2px);box-shadow:0 12px 28px rgba(15,23,42,.16)}
+.pcard .ic{width:48px;height:48px;border-radius:14px;display:grid;place-items:center;background:var(--sel);color:var(--acc)}
+.pcard .ic svg{width:26px;height:26px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.pcard b{font-size:1.1rem}.pcard span{color:var(--mut);font-size:.92rem}
+.pcard.main{border-color:var(--acc)}
+.pcard.main .ic{background:var(--acc);color:var(--accT)}
+#login{min-height:100vh;background:var(--bg)}
+.lg{display:grid;grid-template-columns:1.05fr 1fr;min-height:100vh;max-width:1000px;margin:0 auto}
+.lgl{padding:calc(30px + env(safe-area-inset-top)) 32px;display:flex;flex-direction:column;gap:22px;justify-content:center}
+.lgl h2{font-size:1.7rem;line-height:1.25;margin:0}
+.steps{list-style:none;margin:0;padding:0;display:grid;gap:12px}
+.steps li{display:flex;gap:12px;align-items:flex-start;background:rgba(255,255,255,.12);border-radius:12px;padding:12px 14px;font-size:.95rem}
+.steps i{flex:none;width:26px;height:26px;border-radius:50%;background:#fff;color:#0A3C8F;display:grid;place-items:center;font-style:normal;font-weight:800;font-size:.85rem}
+.lgr{padding:28px 24px;display:flex;flex-direction:column;justify-content:center}
+.lcard{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:22px 20px;box-shadow:0 8px 24px rgba(15,23,42,.08)}
+.lcard h2{margin:0 0 2px;font-size:1.25rem}
+.lcard .btn{margin-top:14px;padding:14px;font-size:1.02rem}
+.back{background:transparent;border:0;color:var(--acc);font-weight:700;padding:6px 0;margin-bottom:8px;font:inherit;font-weight:700;cursor:pointer;text-align:left}
+@media(max-width:760px){
+  #home .hero h1{font-size:1.5rem}.pick{grid-template-columns:1fr}
+  .lg{grid-template-columns:1fr;min-height:0}
+  .lgl{padding:calc(18px + env(safe-area-inset-top)) 18px 34px;gap:14px;background:linear-gradient(135deg,#082F7A,#1D63D8)}
+  .lgl h2{font-size:1.25rem}.steps{display:none}
+  .lgr{padding:0 14px 24px;margin-top:-22px}
+}
+/* layar ujian */
+#ujian{background:var(--bg);min-height:100vh;--fs:1.05rem}
+.xh{position:sticky;top:0;z-index:10;display:flex;align-items:center;gap:12px;background:linear-gradient(90deg,#082F7A,#1D63D8);color:#fff;padding:calc(10px + env(safe-area-inset-top)) 16px 10px}
+.xh .who2{flex:1;min-width:0}.xh .who2 b{display:block;font-size:.98rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.xh .who2 span{font-size:.78rem;opacity:.88;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tm{flex:none;text-align:center;background:rgba(255,255,255,.16);border-radius:12px;padding:5px 14px}
+.tm small{display:block;font-size:.66rem;opacity:.85;letter-spacing:.4px;text-transform:uppercase}
+.xh #timer{display:block;font-size:1.25rem;font-weight:800;font-variant-numeric:tabular-nums;color:#fff}
+.tm.low{background:#DC2626}.xh #timer.low{color:#fff}
+.fz{flex:none;display:flex;gap:6px}
+.fz button{width:34px;height:34px;border-radius:8px;border:1px solid rgba(255,255,255,.4);background:transparent;color:#fff;font-weight:800;font:inherit;font-weight:800;cursor:pointer}
+.ex{display:grid;grid-template-columns:1fr 290px;gap:16px;max-width:1120px;margin:0 auto;padding:16px}
+.xc{background:var(--card);border:1px solid var(--line);border-radius:16px;box-shadow:0 2px 8px rgba(15,23,42,.06);overflow:hidden}
+.xch{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 18px;background:var(--sel);border-bottom:1px solid var(--line)}
+.xch #no{font-weight:800;color:var(--acc)}
+.xch .rg{display:flex;gap:8px;align-items:center;border:1.5px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:6px 14px;font:inherit;font-weight:700;cursor:pointer}
+.xch .rg[aria-pressed=true]{background:#F59E0B;border-color:#F59E0B;color:#1F2937}
+.xb{padding:18px}
+#ujian .q{background:transparent;border:0;border-radius:0;padding:0;margin:0 0 16px;font-size:calc(var(--fs) + .1rem);line-height:1.6;white-space:pre-wrap}
+#ujian .opt{font-size:var(--fs);border-radius:12px;padding:13px 14px;margin-bottom:10px;transition:border-color .12s,background .12s}
+#ujian .opt:hover{border-color:var(--acc)}
+#ujian .opt b{width:32px;height:32px;font-size:.95rem}
+.xn{display:flex;gap:10px;justify-content:space-between;padding:14px 18px;border-top:1px solid var(--line);background:var(--bg)}
+.xn .btn{margin:0;width:auto;min-width:130px;padding:11px 18px}
+.xn #next.fin{background:#15803D;border-color:#15803D;color:#fff}
+.xp{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;align-self:start;position:sticky;top:78px}
+.xp h3{margin:0 0 10px;font-size:1rem}
+#ujian #grid{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin:0}
+#ujian #grid button{padding:9px 0;font-weight:700;font:inherit;font-weight:700;border-radius:8px;position:relative;cursor:pointer}
+#ujian #grid button.d{background:var(--acc);border-color:var(--acc);color:var(--accT)}
+#ujian #grid button.r{background:#F59E0B;border-color:#F59E0B;color:#1F2937}
+#ujian #grid button.c{outline:3px solid var(--ink);outline-offset:1px}
+.leg{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:14px;font-size:.78rem;color:var(--mut)}
+.leg span{display:inline-flex;gap:6px;align-items:center}.leg i{width:14px;height:14px;border-radius:4px;border:1.5px solid var(--line)}
+.leg .a{background:var(--acc);border-color:var(--acc)}.leg .b{background:#F59E0B;border-color:#F59E0B}.leg .c{background:var(--card)}
+#daf{display:none}
+@media(max-width:820px){
+  .ex{grid-template-columns:1fr;padding:12px;gap:12px}
+  .xp{position:static;display:none}.xp.on{display:block}
+  #daf{display:inline-flex}
+  .fz{display:none}
+  .xn{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;padding:12px}.xn .btn{min-width:0;padding:11px 6px;font-size:.88rem;white-space:normal}.ar{display:none}
+}
+/* layar selesai */
+#selesai{background:var(--bg);min-height:100vh}
+.done{max-width:520px;margin:0 auto;padding:calc(30px + env(safe-area-inset-top)) 16px 30px;text-align:center}
+.dcard{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:26px 20px;box-shadow:0 8px 24px rgba(15,23,42,.08)}
+.ck{width:76px;height:76px;border-radius:50%;margin:0 auto 12px;display:grid;place-items:center;background:rgba(21,128,61,.14);color:var(--ok)}
+.ck svg{width:40px;height:40px;stroke:currentColor;fill:none;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.dcard h2{font-size:1.4rem;margin:0 0 4px}
+.dcard .btn{width:100%}
+.chips{display:flex;justify-content:center;flex-wrap:wrap;gap:8px;margin:10px 0 16px}
+.chips span{background:var(--sel);color:var(--acc);border-radius:999px;padding:5px 14px;font-weight:700;font-size:.88rem}
+.dcard .st{text-align:center}
 </style>
 </head>
 <body>
 
-<section id="home" class="on"><main>
-  <h1>Ujian Offline</h1>
-  <p class="mut">Ujian di HP tanpa internet. Pilih peran Anda.</p>
-  <button class="btn" id="hSiswa">Saya siswa</button>
-  <button class="btn alt" id="hGuru">Guru / Admin</button>
-</main></section>
-
-<section id="login"><main>
-  <button class="btn alt" data-home style="margin:0 0 8px">Kembali</button>
-  <h1>Ujian Offline</h1>
-  <p class="mut">Isi NIS, pilih mata pelajaran, lalu masukkan token dari pengawas. Soal otomatis terambil saat menekan Mulai ujian (perlu internet sekali saja). Setelah itu ujian berjalan tanpa internet.</p>
-  <label for="nis">NIS</label><input id="nis" inputmode="numeric" autocomplete="off">
-  <label for="mp">Mata pelajaran</label><select id="mp"></select>
-  <label for="tok">Token ujian</label><input id="tok" autocomplete="off" autocapitalize="characters">
-  <p class="err" id="err" role="alert"></p>
-  <button class="btn" id="mulai">Mulai ujian</button>
-  <button class="btn alt" id="ulang">Ambil ulang soal</button>
-  <p class="mut" style="margin-top:16px">Jawaban tersimpan otomatis di HP ini dan dikirim ke guru saat HP terhubung internet.</p>
-</main></section>
-
-<section id="ujian">
-  <div class="bar"><div><span id="no"></span><span id="timer"></span></div></div>
-  <main>
-    <p class="q" id="q"></p>
-    <div id="opts"></div>
-    <div class="nav">
-      <button class="btn alt" id="prev">Sebelumnya</button>
-      <button class="btn alt" id="daf">Daftar soal</button>
-      <button class="btn" id="next">Lanjut</button>
+<section id="home" class="on">
+  <div class="hero">
+    <div style="max-width:860px;margin:0 auto">
+      <div class="brandrow"><div class="logo"><svg viewBox="0 0 24 24"><path d="M3 9l9-5 9 5-9 5z"/><path d="M7 11.5V16c0 1.5 2.2 3 5 3s5-1.5 5-3v-4.5"/><path d="M21 9v6"/></svg></div><div><b>SMK Bina Mandiri</b><span>Pamarayan</span></div></div>
+      <h1>Ujian Offline</h1>
+      <p>Kerjakan ujian tanpa internet. Jawaban tersimpan di HP dan terkirim otomatis saat internet menyala.</p>
     </div>
-    <div id="grid"></div>
-  </main>
+  </div>
+  <div class="hw">
+    <div class="pick">
+      <button class="pcard main" id="hSiswa"><div class="ic"><svg viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="M9 13h6M9 17h4"/></svg></div><b>Saya siswa</b><span>Masuk dengan NIS dan token untuk mengikuti ujian.</span></button>
+      <button class="pcard" id="hGuru"><div class="ic"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg></div><b>Guru / Admin</b><span>Kelola mata pelajaran, siswa, soal, dan rekap nilai.</span></button>
+    </div>
+  </div>
 </section>
 
-<section id="selesai"><main>
+<section id="login">
+  <div class="lg">
+    <div class="lgl hero">
+      <div class="brandrow"><div class="logo"><svg viewBox="0 0 24 24"><path d="M3 9l9-5 9 5-9 5z"/><path d="M7 11.5V16c0 1.5 2.2 3 5 3s5-1.5 5-3v-4.5"/><path d="M21 9v6"/></svg></div><div><b>SMK Bina Mandiri</b><span>Ujian Offline</span></div></div>
+      <h2>Selamat datang, peserta ujian</h2>
+      <ol class="steps">
+        <li><i>1</i><span>Nyalakan internet satu kali untuk mengambil soal saat menekan Mulai ujian.</span></li>
+        <li><i>2</i><span>Kerjakan soal tanpa internet. Jawaban tersimpan otomatis di HP.</span></li>
+        <li><i>3</i><span>Setelah selesai, jawaban terkirim otomatis ke guru.</span></li>
+      </ol>
+    </div>
+    <div class="lgr">
+      <button class="back" data-home>&larr; Beranda</button>
+      <div class="lcard">
+        <h2>Masuk ujian</h2>
+        <p class="mut" style="margin:0 0 4px">Isi data berikut sesuai yang diberikan pengawas.</p>
+        <label for="nis">NIS</label><input id="nis" inputmode="numeric" autocomplete="off" placeholder="Nomor induk siswa">
+        <label for="mp">Mata pelajaran</label><select id="mp"></select>
+        <label for="tok">Token ujian</label><input id="tok" autocomplete="off" autocapitalize="characters" placeholder="Token dari pengawas">
+        <p class="err" id="err" role="alert"></p>
+        <button class="btn" id="mulai">Mulai ujian</button>
+        <button class="btn alt" id="ulang" style="padding:10px;font-size:.9rem">Ambil ulang soal</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="ujian">
+  <header class="xh">
+    <div class="who2"><b id="pname"></b><span id="pmapel"></span></div>
+    <div class="fz"><button id="fminus" aria-label="Perkecil huruf">A-</button><button id="fplus" aria-label="Perbesar huruf">A+</button></div>
+    <div class="tm" id="tm"><small>Sisa waktu</small><span id="timer"></span></div>
+  </header>
+  <div class="ex">
+    <div class="xc">
+      <div class="xch"><span id="no"></span><button class="rg" id="ragu" aria-pressed="false">Ragu-ragu</button></div>
+      <div class="xb"><p class="q" id="q"></p><div id="opts"></div></div>
+      <div class="xn">
+        <button class="btn alt" id="prev"><span class="ar">&larr; </span>Sebelumnya</button>
+        <button class="btn alt" id="daf">Daftar soal</button>
+        <button class="btn" id="next">Selanjutnya<span class="ar"> &rarr;</span></button>
+      </div>
+    </div>
+    <aside class="xp" id="xp">
+      <h3>Daftar soal</h3>
+      <div id="grid"></div>
+      <div class="leg"><span><i class="a"></i>Dijawab</span><span><i class="b"></i>Ragu-ragu</span><span><i class="c"></i>Belum</span></div>
+    </aside>
+  </div>
+</section>
+
+<section id="selesai"><div class="done"><div class="dcard">
+  <div class="ck"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div>
   <h2>Ujian selesai</h2>
-  <p class="mut" id="ring"></p>
+  <p class="mut" id="sinfo2" style="margin-bottom:6px"></p>
+  <div class="chips"><span id="ring"></span></div>
   <p class="st" id="stat" role="status"></p>
   <button class="btn" id="kirim">Kirim jawaban ke guru</button>
   <button class="btn alt" id="simpan">Simpan file jawaban</button>
   <button class="btn alt" id="ganti" style="display:none">Siswa berikutnya</button>
-</main></section>
+</div></div></section>
 
 <section id="guru">
   <div class="gl" id="gLogin">
@@ -344,15 +470,18 @@ const fmt=ms=>{const s=Math.ceil(ms/1000),h=Math.floor(s/3600),m=Math.floor(s%36
 function tick(){
   if(!S||S.status!=='ujian')return;
   const l=Math.max(0,S.akhir-Date.now());
-  $('#timer').textContent=fmt(l);$('#timer').classList.toggle('low',l<300000);
+  $('#timer').textContent=fmt(l);$('#tm').classList.toggle('low',l<300000);
   if(l===0)finish();
 }
 setInterval(tick,1000);
 
 function render(){
-  const N=PAKET.soal.length,od=order(),q=PAKET.soal[od[S.cur]];
+  const N=PAKET.soal.length,od=order(),q=PAKET.soal[od[S.cur]],rg=S.ragu||(S.ragu={});
+  $('#pname').textContent=S.nama+' \u00B7 '+S.nis;
+  $('#pmapel').textContent=PAKET.ujian+(PAKET.kelas?' \u00B7 '+PAKET.kelas:'');
   $('#no').textContent='Soal '+(S.cur+1)+' dari '+N;
   $('#q').textContent=q.t;
+  const rb=$('#ragu');rb.setAttribute('aria-pressed',!!rg[q.id]);
   const box=$('#opts');box.innerHTML='';
   shuf(q.o.map((_,i)=>i),S.nis+'#'+q.id).forEach((oi,pos)=>{
     const Lt=L[oi],b=document.createElement('button');
@@ -362,19 +491,26 @@ function render(){
     box.append(b);
   });
   $('#prev').disabled=S.cur===0;
-  $('#next').textContent=S.cur===N-1?'Selesai':'Lanjut';
+  const nx=$('#next'),last=S.cur===N-1;nx.innerHTML=last?'Selesai':'Selanjutnya<span class="ar"> \u2192</span>';nx.classList.toggle('fin',last);
   const g=$('#grid');g.innerHTML='';
-  od.forEach((si,i)=>{const b=document.createElement('button');b.textContent=i+1;
-    b.className=(S.jawab[PAKET.soal[si].id]?'d ':'')+(i===S.cur?'c':'');
-    b.onclick=()=>{S.cur=i;save();g.classList.remove('on');render();scrollTo(0,0)};g.append(b)});
+  od.forEach((si,i)=>{const id=PAKET.soal[si].id,b=document.createElement('button');b.textContent=i+1;
+    b.className=(rg[id]?'r ':S.jawab[id]?'d ':'')+(i===S.cur?'c':'');
+    b.onclick=()=>{S.cur=i;save();$('#xp').classList.remove('on');render();scrollTo(0,0)};g.append(b)});
 }
+$('#ragu').onclick=()=>{const id=PAKET.soal[order()[S.cur]].id;S.ragu=S.ragu||{};S.ragu[id]=!S.ragu[id];save();render()};
+let FS=Number(ld('ujian:fs'))||1.05;
+function fontPas(){document.querySelector('#ujian').style.setProperty('--fs',FS+'rem')}
+$('#fminus').onclick=()=>{FS=Math.max(.9,Math.round((FS-.1)*100)/100);sv('ujian:fs',FS);fontPas()};
+$('#fplus').onclick=()=>{FS=Math.min(1.7,Math.round((FS+.1)*100)/100);sv('ujian:fs',FS);fontPas()};
+fontPas();
 $('#prev').onclick=()=>{S.cur--;save();render();scrollTo(0,0)};
 $('#next').onclick=()=>{
   if(S.cur<PAKET.soal.length-1){S.cur++;save();render();scrollTo(0,0);return}
-  const k=PAKET.soal.length-Object.keys(S.jawab).length;
-  if(confirm(k?'Masih ada '+k+' soal belum dijawab. Selesaikan ujian?':'Selesaikan ujian dan kunci jawaban?'))finish();
+  const k=PAKET.soal.length-Object.keys(S.jawab).length,r=Object.values(S.ragu||{}).filter(Boolean).length;
+  const t=[];if(k)t.push(k+' soal belum dijawab');if(r)t.push(r+' soal masih ragu-ragu');
+  if(confirm(t.length?'Masih ada '+t.join(' dan ')+'. Selesaikan ujian?':'Selesaikan ujian dan kunci jawaban?'))finish();
 };
-$('#daf').onclick=()=>$('#grid').classList.toggle('on');
+$('#daf').onclick=()=>$('#xp').classList.toggle('on');
 
 function finish(){if(S.status!=='ujian')return;S.status='selesai';S.selesai=Date.now();save();route();trySend()}
 
@@ -384,7 +520,8 @@ const namaHasil=()=>'jawaban-'+S.nis+'-'+slug(PAKET.ujian)+'.txt';
 
 let busy=false,pesan='';
 function renderDone(){
-  $('#ring').textContent='Dijawab '+Object.keys(S.jawab).length+' dari '+PAKET.soal.length+' soal.';
+  $('#sinfo2').textContent=S.nama+' \u00B7 '+S.nis+' \u00B7 '+PAKET.ujian;
+  $('#ring').textContent='Dijawab '+Object.keys(S.jawab).length+' dari '+PAKET.soal.length+' soal';
   const st=$('#stat');st.className='st '+(S.dikirim?'ok':'warn');
   st.textContent=S.dikirim?'Jawaban sudah terkirim ke guru. Kamu boleh menutup aplikasi.':(pesan||'Jawaban belum terkirim. Hidupkan data atau wifi, lalu tekan Kirim jawaban.');
   $('#kirim').style.display=S.dikirim?'none':'block';

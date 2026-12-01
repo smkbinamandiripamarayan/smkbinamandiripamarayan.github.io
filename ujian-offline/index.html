@@ -300,11 +300,24 @@ async function trySend(){
     if(j.ok){S.dikirim=true;save();pesan=''}else pesan='Server menolak: '+(j.error||j.message||'coba lagi.');
   }catch(e){pesan='Pengiriman gagal. Periksa koneksi, lalu tekan Kirim jawaban.'}
   busy=false;renderDone();
+  if(S&&S.dikirim)hitungMundur();
+}
+let cd=null;
+function kembaliLogin(){
+  clearInterval(cd);cd=null;
+  try{localStorage.removeItem('ujian:s:'+PAKET.id)}catch(e){}
+  S=null;$('#nis').value=$('#tok').value='';$('#err').textContent='';route();muatDaftar();
+}
+function hitungMundur(){
+  if(cd)return;
+  let n=8;const st=$('#stat'),tampil=()=>{st.textContent='Jawaban sudah terkirim ke guru. Kembali ke halaman login dalam '+n+' detik...'};
+  tampil();
+  cd=setInterval(()=>{n--;if(n<=0)return kembaliLogin();tampil()},1000);
 }
 $('#kirim').onclick=trySend;
 addEventListener('online',trySend);
 $('#simpan').onclick=()=>{unduh(new File([JSON.stringify(hasilObj())],namaHasil(),{type:'text/plain'}))};
-$('#ganti').onclick=()=>{if(!confirm('Hapus data siswa ini dari HP?'))return;try{localStorage.removeItem('ujian:s:'+PAKET.id)}catch(e){}S=null;$('#nis').value=$('#tok').value='';route()};
+$('#ganti').onclick=kembaliLogin;
 
 function route(){
   if(!PAKET||!S)return show('login');

@@ -49,6 +49,59 @@ summary{cursor:pointer;font-weight:600;margin-top:12px}
 #grid button.d{background:var(--sel);border-color:var(--acc)}#grid button.c{outline:3px solid var(--acc)}
 .st{padding:12px;border-radius:10px;border:1.5px solid var(--line);background:var(--card);font-weight:600}
 .st.ok{color:var(--ok);border-color:var(--ok)}.st.warn{color:var(--warn);border-color:var(--warn)}
+
+/* ===== Panel guru/admin (gaya dasbor proktor) ===== */
+#guru{background:var(--bg);min-height:100vh}
+.gl{max-width:420px;margin:0 auto;padding:24px 16px}
+.glcard{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden;box-shadow:0 8px 28px rgba(15,23,42,.10)}
+.glhead{background:linear-gradient(135deg,#0A3C8F,#1D63D8);color:#fff;padding:22px 20px;text-align:center}
+.glhead b{display:block;font-size:1.25rem;letter-spacing:.2px}.glhead span{opacity:.9;font-size:.9rem}
+.glbody{padding:6px 20px 20px}
+.gh{position:sticky;top:0;z-index:10;display:flex;align-items:center;gap:12px;background:linear-gradient(90deg,#0A3C8F,#1D63D8);color:#fff;padding:calc(10px + env(safe-area-inset-top)) 16px 10px}
+.gh .brand{flex:1;min-width:0}.gh .brand b{display:block;font-size:1.05rem;line-height:1.2;white-space:nowrap}.gh .brand span{font-size:.78rem;opacity:.85}
+.gh .who{font-size:.8rem;background:rgba(255,255,255,.18);padding:4px 12px;border-radius:999px;white-space:nowrap}
+.gh button{background:#fff;color:#0A3C8F;border:0;border-radius:8px;padding:7px 14px;font-weight:700}
+.gbody{display:flex;align-items:flex-start;gap:20px;max-width:1180px;margin:0 auto;padding:16px}
+.gnav{flex:none;width:224px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px;position:sticky;top:76px}
+.gnav button{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:transparent;color:var(--ink);border:0;border-left:4px solid transparent;border-radius:8px;padding:11px 12px;font-weight:600;margin:2px 0}
+.gnav button svg{flex:none;width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.gnav button:hover{background:var(--bg)}
+.gnav button.on{background:var(--sel);color:var(--acc);border-left-color:var(--acc)}
+.gmain{flex:1;min-width:0}
+#gPanel{overflow-x:clip}
+.pg{display:none}.pg.on{display:block}
+.pt{display:flex;align-items:center;gap:10px;font-size:1.25rem;margin:2px 0 4px}
+.crumb{color:var(--mut);font-size:.85rem;margin:0 0 12px}
+#guru .box{margin:12px 0;padding:18px;border-radius:12px;box-shadow:0 1px 2px rgba(15,23,42,.05)}
+#guru .box h2{font-size:1.02rem;padding-bottom:10px;margin-bottom:6px;border-bottom:1px solid var(--line)}
+#guru .btn{display:inline-block;width:auto;min-width:150px;padding:10px 18px;margin:12px 8px 0 0}
+#guru .gl .btn{display:block;width:100%;margin:14px 0 0}
+#guru .row{grid-template-columns:repeat(auto-fit,minmax(210px,1fr))}
+#guru table{font-size:.9rem}
+#guru td .btn{min-width:0;padding:6px 14px;margin:2px 6px 2px 0}
+#guru th{background:var(--acc);color:var(--accT);border-color:var(--acc);font-weight:700;white-space:nowrap}
+#guru tr:nth-child(even) td{background:rgba(100,116,139,.07)}
+.cards{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:12px 0}
+.sc{background:var(--card);border:1px solid var(--line);border-left:5px solid var(--c);border-radius:12px;padding:14px 16px}
+.sc small{display:block;color:var(--mut);font-weight:600}.sc b{display:block;font-size:1.9rem;line-height:1.15;font-variant-numeric:tabular-nums;color:var(--c)}
+.c1{--c:#1D63D8}.c2{--c:#15803D}.c3{--c:#D97706}.c4{--c:#0E9AA7}
+.bd{display:inline-block;padding:2px 10px;border-radius:999px;font-size:.78rem;font-weight:700;background:rgba(21,128,61,.14);color:var(--ok)}
+.bd.off{background:rgba(180,83,9,.14);color:var(--warn)}
+.cl{list-style:none;margin:6px 0 0;padding:0;color:var(--ink)}
+.cl li{display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-bottom:1px solid var(--line)}.cl li:last-child{border:0}
+.cl i{flex:none;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-size:.8rem;font-weight:800;border:2px solid var(--line);color:var(--mut)}
+.cl li.d i{background:var(--ok);border-color:var(--ok);color:#fff}
+.cl li.d span{color:var(--mut)}
+@media(max-width:820px){
+  .gbody{flex-direction:column;align-items:stretch;gap:12px;padding:12px}
+  .gmain{width:100%}
+  .gnav{width:100%;position:sticky;top:60px;z-index:9;display:flex;overflow-x:auto;gap:4px;padding:6px}
+  .gnav button{width:auto;flex:none;border-left:0;border-bottom:3px solid transparent;border-radius:8px 8px 0 0;padding:9px 12px;margin:0;white-space:nowrap}
+  .gnav button.on{border-bottom-color:var(--acc)}
+  .cards{grid-template-columns:repeat(2,1fr)}
+  #guru .btn{width:100%;margin-right:0}
+  .gh .brand span{display:none}
+}
 </style>
 </head>
 <body>
@@ -96,77 +149,124 @@ summary{cursor:pointer;font-weight:600;margin-top:12px}
   <button class="btn alt" id="ganti" style="display:none">Siswa berikutnya</button>
 </main></section>
 
-<section id="guru"><main>
-  <button class="btn alt" data-home style="margin:0 0 8px">Kembali</button>
-  <h1>Guru / Admin</h1>
-  <div class="box" id="gLogin">
-    <label for="gpw" style="margin-top:0">Password</label>
-    <input id="gpw" type="password" autocomplete="off">
-    <p class="mut" style="margin:6px 0 0">Admin memakai password admin. Guru memakai password guru dari admin.</p>
-    <p class="msg" id="lm" role="status"></p>
-    <button class="btn" id="masuk">Masuk</button>
+<section id="guru">
+  <div class="gl" id="gLogin">
+    <button class="btn alt" data-home style="margin:0 0 12px;width:auto;min-width:0;padding:8px 16px">&larr; Beranda</button>
+    <div class="glcard">
+      <div class="glhead"><b>Panel Ujian Offline</b><span>Masuk sebagai Admin atau Guru</span></div>
+      <div class="glbody">
+        <label for="gpw">Password</label>
+        <input id="gpw" type="password" autocomplete="off" placeholder="Masukkan password">
+        <p class="mut" style="margin:8px 0 0;font-size:.85rem">Admin memakai password admin. Guru memakai password guru dari admin.</p>
+        <p class="msg" id="lm" role="status"></p>
+        <button class="btn" id="masuk">Masuk</button>
+      </div>
+    </div>
   </div>
   <div id="gPanel" style="display:none">
-    <p class="mut" id="who" style="margin-bottom:0"></p>
-    <button class="btn alt" id="keluar" style="margin-top:6px">Keluar</button>
+    <header class="gh">
+      <div class="brand"><b>Ujian Offline</b><span>SMK Bina Mandiri &middot; Panel pengelola</span></div>
+      <span class="who" id="who"></span>
+      <button id="keluar">Keluar</button>
+    </header>
+    <div class="gbody">
+      <nav class="gnav" aria-label="Menu">
+        <button data-pg="dash" class="on"><svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/></svg>Dashboard</button>
+        <button data-pg="mapel" data-peran="admin"><svg viewBox="0 0 24 24"><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 19V5"/></svg>Mata pelajaran</button>
+        <button data-pg="siswa" data-peran="admin"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><path d="M16 4.5a3 3 0 0 1 0 6"/><path d="M17.5 14.3c2 .7 3.5 2.7 3.5 5.7"/></svg>Data siswa</button>
+        <button data-pg="soal"><svg viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="M12 17v-6"/><path d="M9.5 13.5L12 11l2.5 2.5"/></svg>Kirim soal</button>
+        <button data-pg="rekap"><svg viewBox="0 0 24 24"><path d="M4 20V10"/><path d="M10 20V4"/><path d="M16 20v-7"/><path d="M22 20H2"/></svg>Rekap hasil</button>
+        <button data-pg="pw" data-peran="admin"><svg viewBox="0 0 24 24"><circle cx="8" cy="15" r="4"/><path d="M11 12l9-9"/><path d="M16 7l3 3"/></svg>Password</button>
+      </nav>
+      <div class="gmain">
 
-    <div class="box" data-peran="admin">
-      <h2>Mata pelajaran (admin)</h2>
-      <div class="row">
-        <div><label for="mn">Nama mata pelajaran</label><input id="mn" placeholder="Contoh: Kearsipan"></div>
-        <div><label for="mk">Kelas</label><input id="mk" placeholder="Contoh: XII MPLB (kosong = semua kelas)"></div>
-        <div><label for="md">Durasi (menit)</label><input id="md" type="number" value="90" min="5"></div>
-        <div><label for="mt">Token ujian</label><input id="mt" placeholder="Minimal 4 karakter"></div>
+        <div class="pg on" data-pg="dash">
+          <h1 class="pt">Dashboard</h1><p class="crumb">Ringkasan ujian offline</p>
+          <div class="cards">
+            <div class="sc c1"><small>Mata pelajaran</small><b id="cMapel">0</b></div>
+            <div class="sc c2" data-peran="admin"><small>Siswa terdaftar</small><b id="cSiswa">0</b></div>
+            <div class="sc c3"><small>Soal tersimpan</small><b id="cSoal">0</b></div>
+            <div class="sc c4"><small>Hasil masuk</small><b id="cHasil">0</b></div>
+          </div>
+          <div class="box" data-peran="admin"><h2>Persiapan ujian</h2><ul class="cl" id="cl"></ul></div>
+          <div class="box"><h2>Daftar ujian</h2><div class="tw" id="dtab"></div></div>
+        </div>
+
+        <div class="pg" data-pg="mapel" data-peran="admin">
+          <h1 class="pt">Mata pelajaran</h1><p class="crumb">Dashboard / Mata pelajaran</p>
+          <div class="box">
+            <h2>Tambah atau ubah mata pelajaran</h2>
+            <div class="row">
+              <div><label for="mn">Nama mata pelajaran</label><input id="mn" placeholder="Contoh: Kearsipan"></div>
+              <div><label for="mk">Kelas</label><input id="mk" placeholder="Contoh: XII MPLB (kosong = semua kelas)"></div>
+              <div><label for="md">Durasi (menit)</label><input id="md" type="number" value="90" min="5"></div>
+              <div><label for="mt">Token ujian</label><input id="mt" placeholder="Minimal 4 karakter"></div>
+            </div>
+            <label style="display:flex;gap:10px;align-items:center;font-weight:600"><input id="ma" type="checkbox" checked style="width:auto"> Ujian dibuka (siswa bisa memilihnya)</label>
+            <p class="msg" id="mm" role="status"></p>
+            <button class="btn" id="msimpan">Simpan mata pelajaran</button>
+            <button class="btn alt" id="mbatal" style="display:none">Batal ubah</button>
+          </div>
+          <div class="box"><h2>Daftar mata pelajaran</h2><div class="tw" id="mlist"></div></div>
+        </div>
+
+        <div class="pg" data-pg="siswa" data-peran="admin">
+          <h1 class="pt">Data siswa</h1><p class="crumb">Dashboard / Data siswa</p>
+          <div class="box">
+            <h2>Unggah daftar siswa</h2>
+            <p class="mut" style="margin-top:0">Hanya siswa yang ada di daftar ini yang bisa mengikuti ujian. Kolom: NIS, Nama, Kelas (tulis kelas sama persis dengan kelas di mata pelajaran).</p>
+            <p class="mut" id="sinfo" role="status"></p>
+            <a class="btn alt" href="template-siswa.xlsx" download>Unduh template data siswa</a>
+            <label for="fs">Unggah daftar siswa (.xlsx)</label>
+            <input id="fs" type="file" accept=".xlsx,.xls">
+            <label style="display:flex;gap:10px;align-items:center;font-weight:600"><input id="sganti" type="checkbox" style="width:auto"> Ganti seluruh daftar (hapus siswa lama)</label>
+            <p class="msg" id="sm2" role="status"></p>
+            <button class="btn" id="skirim" disabled>Kirim daftar siswa ke server</button>
+          </div>
+        </div>
+
+        <div class="pg" data-pg="soal">
+          <h1 class="pt">Kirim soal</h1><p class="crumb">Dashboard / Kirim soal</p>
+          <div class="box">
+            <h2>Unggah soal per mata pelajaran</h2>
+            <label for="sm" style="margin-top:0">Mata pelajaran</label><select id="sm"></select>
+            <p class="mut" id="sdet" style="margin:6px 0 0"></p>
+            <a class="btn alt" href="template-soal.xlsx" download>Unduh template soal</a>
+            <label for="fx">Unggah soal yang sudah diisi (.xlsx)</label>
+            <input id="fx" type="file" accept=".xlsx,.xls">
+            <p class="msg" id="gm" role="status"></p>
+            <div id="cek"></div>
+            <button class="btn" id="buat" disabled>Kirim soal ke server</button>
+          </div>
+        </div>
+
+        <div class="pg" data-pg="rekap">
+          <h1 class="pt">Rekap hasil</h1><p class="crumb">Dashboard / Rekap hasil</p>
+          <div class="box">
+            <h2>Nilai siswa</h2>
+            <label for="rsel" style="margin-top:0">Mata pelajaran</label><select id="rsel"></select>
+            <button class="btn" id="muat">Muat hasil dari server</button>
+            <button class="btn alt" id="xl" disabled>Unduh rekap Excel</button>
+            <p class="msg" id="rm" role="status"></p>
+            <div class="tw" id="rt"></div>
+          </div>
+        </div>
+
+        <div class="pg" data-pg="pw" data-peran="admin">
+          <h1 class="pt">Password</h1><p class="crumb">Dashboard / Password</p>
+          <div class="box">
+            <h2>Ganti password</h2>
+            <label for="pa" style="margin-top:0">Password admin baru (kosongkan jika tidak diganti)</label><input id="pa" type="password" autocomplete="off">
+            <label for="pg">Password guru baru (kosongkan jika tidak diganti)</label><input id="pg" type="password" autocomplete="off">
+            <p class="msg" id="pm" role="status"></p>
+            <button class="btn" id="psimpan">Simpan password</button>
+          </div>
+        </div>
+
       </div>
-      <label style="display:flex;gap:10px;align-items:center;font-weight:600"><input id="ma" type="checkbox" checked style="width:auto"> Ujian dibuka (siswa bisa memilihnya)</label>
-      <p class="msg" id="mm" role="status"></p>
-      <button class="btn" id="msimpan">Simpan mata pelajaran</button>
-      <button class="btn alt" id="mbatal" style="display:none">Batal ubah</button>
-      <div class="tw" id="mlist"></div>
-    </div>
-
-    <div class="box" data-peran="admin">
-      <h2>Data siswa (admin)</h2>
-      <p class="mut" style="margin-top:0">Hanya siswa yang ada di daftar ini yang bisa mengikuti ujian. Kolom: NIS, Nama, Kelas (tulis kelas sama persis dengan kelas di mata pelajaran).</p>
-      <p class="mut" id="sinfo" role="status"></p>
-      <a class="btn alt" href="template-siswa.xlsx" download>Unduh template data siswa</a>
-      <label for="fs">Unggah daftar siswa (.xlsx)</label>
-      <input id="fs" type="file" accept=".xlsx,.xls">
-      <label style="display:flex;gap:10px;align-items:center;font-weight:600"><input id="sganti" type="checkbox" style="width:auto"> Ganti seluruh daftar (hapus siswa lama)</label>
-      <p class="msg" id="sm2" role="status"></p>
-      <button class="btn" id="skirim" disabled>Kirim daftar siswa ke server</button>
-    </div>
-
-    <div class="box">
-      <h2>Kirim soal</h2>
-      <label for="sm" style="margin-top:0">Mata pelajaran</label><select id="sm"></select>
-      <p class="mut" id="sdet" style="margin:6px 0 0"></p>
-      <a class="btn alt" href="template-soal.xlsx" download>Unduh template soal</a>
-      <label for="fx">Unggah soal yang sudah diisi (.xlsx)</label>
-      <input id="fx" type="file" accept=".xlsx,.xls">
-      <p class="msg" id="gm" role="status"></p>
-      <div id="cek"></div>
-      <button class="btn" id="buat" disabled>Kirim soal ke server</button>
-    </div>
-
-    <div class="box">
-      <h2>Rekap hasil</h2>
-      <label for="rsel" style="margin-top:0">Mata pelajaran</label><select id="rsel"></select>
-      <button class="btn" id="muat">Muat hasil dari server</button>
-      <p class="msg" id="rm" role="status"></p>
-      <div class="tw" id="rt"></div>
-      <button class="btn alt" id="xl" disabled>Unduh rekap Excel</button>
-    </div>
-
-    <div class="box" data-peran="admin">
-      <h2>Ganti password (admin)</h2>
-      <label for="pa" style="margin-top:0">Password admin baru (kosongkan jika tidak diganti)</label><input id="pa" type="password" autocomplete="off">
-      <label for="pg">Password guru baru (kosongkan jika tidak diganti)</label><input id="pg" type="password" autocomplete="off">
-      <p class="msg" id="pm" role="status"></p>
-      <button class="btn" id="psimpan">Simpan password</button>
     </div>
   </div>
-</main></section>
+</section>
 
 <script src="config.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
@@ -370,6 +470,27 @@ const pesanErr=j=>j.error||j.message||'Terjadi kesalahan.';
 const msg=(sel,t,ok)=>{const e=$(sel);e.className='msg'+(ok===1?' ok':ok===0?' bad':'');e.textContent=t};
 let PW='',PERAN='',MP=[],EDIT=null,SISWA=[];
 
+function halaman(n){
+  document.querySelectorAll('#guru .pg').forEach(e=>e.classList.toggle('on',e.dataset.pg===n));
+  document.querySelectorAll('#guru .gnav button').forEach(b=>b.classList.toggle('on',b.dataset.pg===n));
+  if(n==='dash')dash();scrollTo(0,0);
+}
+document.querySelectorAll('#guru .gnav button').forEach(b=>b.onclick=()=>halaman(b.dataset.pg));
+let SISWATOT=0;
+function dash(){
+  const j=t=>MP.reduce((a,m)=>a+Number(m[t]||0),0);
+  $('#cMapel').textContent=MP.length;$('#cSoal').textContent=j('soal');$('#cHasil').textContent=j('hasil');$('#cSiswa').textContent=SISWATOT;
+  const cl=$('#cl');cl.innerHTML='';
+  [[MP.length>0,'Buat mata pelajaran (menu Mata pelajaran)'],[SISWATOT>0,'Unggah daftar siswa (menu Data siswa)'],[MP.some(m=>m.soal>0),'Kirim soal ke tiap mata pelajaran (menu Kirim soal)'],[MP.some(m=>m.aktif&&m.soal>0),'Buka ujian dan bagikan token ke siswa']].forEach(([d,t],i)=>{
+    const li=document.createElement('li');if(d)li.className='d';li.innerHTML='<i></i><span></span>';li.firstChild.textContent=d?'\u2713':String(i+1);li.lastChild.textContent=t;cl.append(li);
+  });
+  const tw=$('#dtab');tw.innerHTML='';
+  if(!MP.length){tw.textContent='Belum ada mata pelajaran.';return}
+  const tb=document.createElement('table');tb.innerHTML='<tr><th>Mata pelajaran</th><th>Kelas</th><th>Token</th><th>Durasi</th><th>Soal</th><th>Hasil</th><th>Status</th></tr>';
+  MP.forEach(m=>{const r=tb.insertRow();[m.nama,m.kelas||'semua',m.token,m.durasi+' menit',m.soal,m.hasil].forEach(v=>{r.insertCell().textContent=v});const c=r.insertCell(),b=document.createElement('span');b.className='bd'+(m.aktif?'':' off');b.textContent=m.aktif?'Dibuka':'Ditutup';c.append(b)});
+  tw.append(tb);
+}
+
 $('#masuk').onclick=async()=>{
   const pw=$('#gpw').value;if(!pw)return msg('#lm','Isi password.',0);
   msg('#lm','Memeriksa...');
@@ -377,11 +498,12 @@ $('#masuk').onclick=async()=>{
   if(!j.ok)return msg('#lm',pesanErr(j),0);
   PW=pw;PERAN=j.peran;msg('#lm','');
   $('#gLogin').style.display='none';$('#gPanel').style.display='block';
-  $('#who').textContent='Masuk sebagai '+(PERAN==='admin'?'admin':'guru')+'.';
+  $('#who').textContent=PERAN==='admin'?'Admin':'Guru';
   document.querySelectorAll('[data-peran=admin]').forEach(e=>e.style.display=PERAN==='admin'?'':'none');
-  await muatMapel();if(PERAN==='admin')muatSiswa();
+  await muatMapel();if(PERAN==='admin')await muatSiswa();
+  halaman('dash');
 };
-$('#keluar').onclick=()=>{PW='';PERAN='';$('#gpw').value='';$('#gPanel').style.display='none';$('#gLogin').style.display='block'};
+$('#keluar').onclick=()=>{PW='';PERAN='';MP=[];SISWATOT=0;$('#gpw').value='';$('#gPanel').style.display='none';$('#gLogin').style.display='block'};
 
 function isiPilih(sel,semua){
   const el=$(sel),cur=el.value;el.innerHTML='';
@@ -398,7 +520,7 @@ async function muatMapel(){
   const j=await api('uo_daftar_mapel_staf',{p_password:PW});
   if(!j.ok)return msg('#mm',pesanErr(j),0);
   MP=j.mapel||[];
-  isiPilih('#sm',false);isiPilih('#rsel',PERAN==='admin');detailSoal();
+  isiPilih('#sm',false);isiPilih('#rsel',PERAN==='admin');detailSoal();dash();
   const tw=$('#mlist');tw.innerHTML='';
   if(!MP.length)return;
   const tb=document.createElement('table');tb.innerHTML='<tr><th>Mapel</th><th>Kelas</th><th>Token</th><th>Soal</th><th>Status</th><th></th></tr>';
@@ -430,6 +552,7 @@ $('#msimpan').onclick=async()=>{
 
 async function muatSiswa(){
   const j=await api('uo_admin_lihat_siswa',{p_password:PW});
+  SISWATOT=j.ok?Number(j.total)||0:0;dash();
   $('#sinfo').textContent=j.ok?(j.total?'Siswa terdaftar: '+j.total+' ('+j.kelas.map(k=>k.kelas+': '+k.jumlah).join(', ')+')':'Belum ada siswa terdaftar.'):'';
 }
 $('#fs').onchange=async e=>{
@@ -464,7 +587,15 @@ $('#buat').onclick=async()=>{
   $('#buat').disabled=!GS.length;
 };
 
-let RUJ='rekap';
+let RUJ='rekap',RID=[];
+async function resetSiswa(mid,r){
+  if(!confirm('Reset '+r.Nama+' ('+r.NIS+') untuk '+r.Mapel+'?\n\nNilai '+r.Nilai+' dihapus dari server dan siswa bisa mengerjakan ulang. Tidak bisa dibatalkan.'))return;
+  msg('#rm','Mereset...');
+  const j=await api('uo_admin_reset_hasil',{p_password:PW,p_mapel_id:mid,p_nis:r.NIS});
+  if(!j.ok)return msg('#rm',pesanErr(j),0);
+  await muatMapel();$('#muat').click();
+  setTimeout(()=>msg('#rm','Hasil '+r.Nama+' ('+r.NIS+') direset. Siswa bisa mengerjakan ulang '+r.Mapel+'.',1),700);
+}
 $('#muat').onclick=async()=>{
   const bad=t=>msg('#rm',t,0),v=$('#rsel').value;
   if(PERAN==='guru'&&!v)return bad('Pilih mata pelajaran dulu.');
@@ -472,11 +603,14 @@ $('#muat').onclick=async()=>{
   const j=await api('uo_lihat_hasil',{p_password:PW,p_mapel_id:v?Number(v):null});
   if(!j.ok)return bad(pesanErr(j));
   const m=MP.find(x=>String(x.id)===v);RUJ=m?m.nama:'semua';
+  RID=j.hasil.map(h=>h.mapel_id);
   ROWS=j.hasil.map(h=>({Mapel:h.mapel,Kelas:h.kelas,NIS:h.nis,Nama:h.nama,Benar:h.benar,Total:h.total,Dijawab:h.dijawab,Nilai:Number(h.nilai),Selesai:new Date(h.selesai).toLocaleString('id-ID')}));
   const tw=$('#rt');tw.innerHTML='';
   if(ROWS.length){
-    const tb=document.createElement('table');tb.innerHTML='<tr><th>Mapel</th><th>Kelas</th><th>NIS</th><th>Nama</th><th>Benar</th><th>Nilai</th></tr>';
-    ROWS.forEach(r=>{const x=tb.insertRow();[r.Mapel,r.Kelas,r.NIS,r.Nama,r.Benar+'/'+r.Total,r.Nilai].forEach(t=>{x.insertCell().textContent=t})});tw.append(tb);
+    const tb=document.createElement('table');tb.innerHTML='<tr><th>Mapel</th><th>Kelas</th><th>NIS</th><th>Nama</th><th>Benar</th><th>Nilai</th>'+(PERAN==='admin'?'<th>Aksi</th>':'')+'</tr>';
+    ROWS.forEach((r,i)=>{const x=tb.insertRow();[r.Mapel,r.Kelas,r.NIS,r.Nama,r.Benar+'/'+r.Total,r.Nilai].forEach(t=>{x.insertCell().textContent=t});
+      if(PERAN==='admin'){const b=document.createElement('button');b.className='btn alt';b.textContent='Reset';b.title='Hapus hasil siswa ini agar bisa mengerjakan ulang';b.onclick=()=>resetSiswa(RID[i],r);x.insertCell().append(b)}});
+    tw.append(tb);
   }
   const avg=ROWS.length?Math.round(ROWS.reduce((a,r)=>a+r.Nilai,0)/ROWS.length*100)/100:0;
   msg('#rm',ROWS.length?ROWS.length+' hasil, rata-rata '+avg+'. Hanya siswa yang sudah mengirim jawaban yang tampil.':'Belum ada siswa yang mengirim jawaban.',ROWS.length?1:0);

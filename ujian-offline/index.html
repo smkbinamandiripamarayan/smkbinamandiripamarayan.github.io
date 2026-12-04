@@ -337,6 +337,7 @@ summary{cursor:pointer;font-weight:600;margin-top:12px}
       <nav class="gnav" aria-label="Menu">
         <button data-pg="dash" class="on"><svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/></svg>Dashboard</button>
         <button data-pg="mapel" data-peran="admin"><svg viewBox="0 0 24 24"><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 19V5"/></svg>Mata pelajaran</button>
+        <button data-pg="aktif" data-peran="admin"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3"/><path d="M3 20c0-3.5 2.5-6 6-6s6 2.5 6 6M17 11a3 3 0 1 0 0-6M17 14c2.4.5 4 2.5 4 5"/></svg>Siswa Login</button>
         <button data-pg="siswa" data-peran="admin"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><path d="M16 4.5a3 3 0 0 1 0 6"/><path d="M17.5 14.3c2 .7 3.5 2.7 3.5 5.7"/></svg>Data siswa</button>
         <button data-pg="akun" data-peran="admin"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><path d="M16 11l2 2 4-4"/></svg>Akun guru</button>
         <button data-pg="soal"><svg viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="M12 17v-6"/><path d="M9.5 13.5L12 11l2.5 2.5"/></svg>Kirim soal</button>
@@ -373,6 +374,16 @@ summary{cursor:pointer;font-weight:600;margin-top:12px}
             <button class="btn alt" id="mbatal" style="display:none">Batal ubah</button>
           </div>
           <div class="box"><h2>Daftar mata pelajaran</h2><div class="tw" id="mlist"></div></div>
+        </div>
+
+        <div class="pg" data-pg="aktif" data-peran="admin">
+          <h1 class="pt">Siswa sedang login</h1><p class="crumb">Pantau peserta yang sedang mengerjakan ujian. Daftar diperbarui otomatis setiap beberapa detik.</p>
+          <div class="box">
+            <h2>Peserta aktif</h2>
+            <p class="mut" id="aktifInfo">Memuat peserta...</p>
+            <button class="btn alt" id="aktifMuat">Perbarui daftar</button>
+            <div class="tw" id="aktifList"></div>
+          </div>
         </div>
 
         <div class="pg" data-pg="siswa" data-peran="admin">
@@ -487,9 +498,49 @@ async function bagikan(obj,nama,judul){ // file .txt agar bisa dibagikan ke What
 }
 
 /* ================= SISWA ================= */
+// Pulihkan identitas sesi meskipun paket soal gagal dibaca dari cache lokal.
 let PAKET=ld('ujian:paket');if(PAKET&&!PAKET.mapelId)PAKET=null;
+let AKTIF=ld('ujian:aktif');
+if((!PAKET||!Array.isArray(PAKET.soal))&&AKTIF&&AKTIF.id){
+  PAKET={id:String(AKTIF.id),mapelId:AKTIF.mapelId||AKTIF.id,ujian:AKTIF.ujian||'',kelas:AKTIF.kelas||'',durasiMenit:AKTIF.durasiMenit||0,token:AKTIF.token||'',siswa:{nis:AKTIF.nis,nama:AKTIF.nama||''},soal:[]};
+}
 let S=PAKET?ld('ujian:s:'+PAKET.id):null;
-const save=()=>sv('ujian:s:'+PAKET.id,S);
+const save=()=>{
+  if(!PAKET||!S)return;
+  if(!S.mapelId)S.mapelId=PAKET.mapelId;
+  sv('ujian:s:'+PAKET.id,S);
+  sv('ujian:aktif',{id:String(PAKET.id),mapelId:PAKET.mapelId,ujian:PAKET.ujian,kelas:PAKET.kelas,durasiMenit:PAKET.durasiMenit,token:PAKET.token,nis:S.nis,nama:S.nama});
+};
+let lastPresence=0, presenceBusy=false, presenceTimer=null;
+async function kirimPresence(){
+  if(!S||!PAKET||S.dikirim||!navigator.onLine||presenceBusy)return;
+  presenceBusy=true;
+  try{
+    await rpc('uo_siswa_heartbeat',{p_mapel_id:Number(PAKET.mapelId),p_nis:S.nis,p_token:PAKET.token,
+      p_nama:S.nama||'',p_kelas:PAKET.kelas||'',p_status:S.status==='selesai'?'selesai':'mengerjakan',
+      p_soal_terakhir:Number(S.cur||0)+1,p_jumlah_dijawab:Object.keys(S.jawab||{}).length,
+      p_waktu_mulai:S.mulai?new Date(S.mulai).toISOString():null,p_waktu_akhir:S.akhir?new Date(S.akhir).toISOString():null});
+    lastPresence=Date.now();
+  }catch(e){} finally{presenceBusy=false}
+}
+async function cekResetDariAdmin(){
+  if(!S||!PAKET||S.dikirim||!navigator.onLine)return;
+  try{
+    const j=await rpc('uo_siswa_cek_reset_sesi',{p_mapel_id:Number(PAKET.mapelId),p_nis:S.nis,p_token:PAKET.token});
+    if(j&&j.ok&&j.reset){
+      const id=String(PAKET.id);
+      try{localStorage.removeItem('ujian:s:'+id);localStorage.removeItem('ujian:paket');localStorage.removeItem('ujian:aktif')}catch(e){}
+      S=null;PAKET=null;$('#nis').value='';$('#tok').value='';$('#err').textContent='Sesi ujian telah direset oleh Admin. Silakan login kembali sesuai arahan pengawas.';show('login');
+    }
+  }catch(e){}
+}
+function mulaiPantauSesi(){
+  if(presenceTimer)clearInterval(presenceTimer);
+  if(!S||!PAKET||S.dikirim)return;
+  kirimPresence();
+  presenceTimer=setInterval(()=>{if(!S||!PAKET||S.dikirim){clearInterval(presenceTimer);presenceTimer=null;return}if(Date.now()-lastPresence>14000)kirimPresence();cekResetDariAdmin()},10000);
+}
+const paketSiap=()=>!!(PAKET&&Array.isArray(PAKET.soal)&&PAKET.soal.length>0);
 const order=()=>shuf(PAKET.soal.map((_,i)=>i),S.nis);
 
 $('#hSiswa').onclick=()=>{route();muatDaftar()};
@@ -514,28 +565,43 @@ $('#mulai').onclick=async()=>{
   if(!nis)return err('Isi NIS.');
   if(!mid)return err('Pilih mata pelajaran.');
   if(!tok)return err('Isi token ujian.');
-  const pakai=PAKET&&String(PAKET.id)===mid&&PAKET.siswa&&PAKET.siswa.nis===nis&&tok.toUpperCase()===String(PAKET.token).toUpperCase();
-  if(!pakai){
-    if(S&&!S.dikirim){
-      if(S.nis!==nis)return err('HP ini masih menyimpan ujian siswa lain yang belum dikirim.');
-      return err(String(PAKET.id)===mid?'Token salah. Tanyakan token ke pengawas.':'Selesaikan dan kirim ujian yang sedang berjalan dulu.');
-    }
-    btn.disabled=true;err('Mengambil soal...');
+
+  const sesiAktif=!!(S&&!S.dikirim&&['ujian','selesai'].includes(S.status)&&S.nis===nis&&(!S.mapelId||String(S.mapelId)===mid));
+  const paketCocok=!!(paketSiap()&&String(PAKET.id)===mid&&PAKET.siswa&&String(PAKET.siswa.nis)===nis&&tok.toUpperCase()===String(PAKET.token).toUpperCase());
+
+  // Jika paket soal tidak ada/korup tetapi sesi dan timer masih tersimpan,
+  // ambil kembali soal dari server tanpa membuat sesi baru atau mengatur ulang waktu/jawaban.
+  if(!paketCocok){
+    if(S&&!S.dikirim&&!sesiAktif)return err('HP ini masih menyimpan ujian siswa lain atau mata pelajaran berbeda yang belum dikirim.');
+    if(S&&S.dikirim)return err('Ujian sebelumnya sudah dikirim. Tekan Ganti akun untuk masuk ujian berikutnya.');
+    if(!navigator.onLine)return err('Soal pada HP tidak terbaca. Sambungkan internet untuk memulihkan soal; waktu dan jawaban yang tersimpan tidak akan direset.');
+    btn.disabled=true;err('Memulihkan soal ujian...');
     try{
       const j=await rpc('uo_ambil_soal',{p_mapel_id:Number(mid),p_token:tok,p_nis:nis});
-      if(!j.ok){btn.disabled=false;return err(j.error||j.message||'Gagal mengambil soal.')}
+      if(!j||!j.ok){btn.disabled=false;return err((j&&(j.error||j.message))||'Gagal memulihkan soal. Periksa token dan koneksi.');}
+      if(!j.konfig||!Array.isArray(j.soal)||!j.soal.length){btn.disabled=false;return err('Server belum mengirim daftar soal. Jangan mulai ulang ujian; hubungi pengawas.');}
       const p={id:String(j.konfig.id),mapelId:j.konfig.id,ujian:j.konfig.ujian,kelas:j.konfig.kelas,durasiMenit:j.konfig.durasiMenit,token:j.konfig.token,siswa:j.siswa,soal:j.soal};
-      sv('ujian:paket',p);PAKET=p;S=ld('ujian:s:'+p.id);
-    }catch(x){btn.disabled=false;return err('Belum ada koneksi. Pertama kali, HP perlu internet untuk mengambil soal. Hidupkan data atau wifi, lalu tekan Mulai ujian lagi.')}
+      if(String(p.id)!==mid||!p.siswa||String(p.siswa.nis)!==nis){btn.disabled=false;return err('Data siswa atau mata pelajaran dari server tidak cocok.');}
+      if(sesiAktif){
+        if(S.mapelId&&String(S.mapelId)!==mid){btn.disabled=false;return err('Sesi ujian tidak cocok dengan mata pelajaran yang dipilih.');}
+        PAKET=p;sv('ujian:paket',p);S.mapelId=p.mapelId;
+        // Pertahankan mulai, akhir, nomor soal, dan seluruh jawaban yang sudah ada.
+        save();
+      }else{
+        PAKET=p;sv('ujian:paket',p);S=ld('ujian:s:'+p.id);
+      }
+    }catch(x){btn.disabled=false;return err('Gagal memulihkan soal. Sambungkan internet lalu coba lagi; sesi dan waktu ujian tetap disimpan.');}
     btn.disabled=false;
-    if(S&&S.nis!==nis&&!S.dikirim)return err('HP ini masih menyimpan ujian siswa lain yang belum dikirim.');
   }
-  if(!S||S.nis!==nis){const now=Date.now();S={nis,nama:PAKET.siswa.nama,mulai:now,akhir:now+PAKET.durasiMenit*60000,cur:0,jawab:{},status:'ujian'};save()}
+  if(!S||S.nis!==nis||S.dikirim){
+    const now=Date.now();S={nis,nama:PAKET.siswa.nama,mapelId:PAKET.mapelId,mulai:now,akhir:now+PAKET.durasiMenit*60000,cur:0,jawab:{},status:'ujian'};save();
+  }
+  if(!paketSiap())return err('Soal belum berhasil dipulihkan. Sambungkan internet dan tekan Mulai ujian lagi.');
   err('');route();
 };
 $('#ulang').onclick=()=>{
   if(S&&!S.dikirim)return alert('Selesaikan ujian dan kirim jawaban dulu.');
-  try{localStorage.removeItem('ujian:paket')}catch(e){}PAKET=null;S=null;route();
+  try{localStorage.removeItem('ujian:paket');localStorage.removeItem('ujian:aktif')}catch(e){}PAKET=null;S=null;route();
 };
 
 const fmt=ms=>{const s=Math.ceil(ms/1000),h=Math.floor(s/3600),m=Math.floor(s%3600/60),d=s%60,p=n=>String(n).padStart(2,'0');return(h?h+':':'')+p(m)+':'+p(d)};
@@ -665,8 +731,8 @@ async function trySend(){
 }
 let cd=null;
 function kembaliLogin(){
-  clearInterval(cd);cd=null;
-  try{localStorage.removeItem('ujian:s:'+PAKET.id)}catch(e){}
+  clearInterval(cd);cd=null;if(presenceTimer){clearInterval(presenceTimer);presenceTimer=null;}
+  try{localStorage.removeItem('ujian:s:'+PAKET.id);localStorage.removeItem('ujian:aktif')}catch(e){}
   S=null;$('#nis').value=$('#tok').value='';$('#err').textContent='';route();muatDaftar();
 }
 function hitungMundur(){
@@ -682,7 +748,7 @@ $('#ganti').onclick=kembaliLogin;
 
 function route(){
   if(!PAKET||!S)return show('login');
-  if(S.status==='ujian'){show('ujian');render();tick()}else{show('selesai');renderDone()}
+  if(S.status==='ujian'){show('ujian');render();tick();mulaiPantauSesi()}else{show('selesai');renderDone();mulaiPantauSesi()}
 }
 
 /* ================= GURU ================= */
@@ -767,6 +833,7 @@ function halaman(n){
   document.querySelectorAll('#guru .gnav button').forEach(b=>b.classList.toggle('on',b.dataset.pg===n));
   if(n==='dash')dash();
   if(n==='siswa'&&PERAN==='admin')muatSiswa();
+  if(n==='aktif'&&PERAN==='admin')muatPesertaAktif();
   if(n==='akun'&&PERAN==='admin')muatAkunGuru();
   scrollTo(0,0);
 }
@@ -785,6 +852,35 @@ function dash(){
   MP.forEach(m=>{const r=tb.insertRow();[m.nama,m.kelas||'semua',m.token,m.durasi+' menit',m.soal].forEach(v=>{r.insertCell().textContent=v});const sc=r.insertCell(),sb=document.createElement('span');sb.className='bd'+(Number(m.soal)>0?'':' off');sb.textContent=Number(m.soal)>0?'Sudah upload':'Belum upload';sc.append(sb);r.insertCell().textContent=m.hasil;const c=r.insertCell(),b=document.createElement('span');b.className='bd'+(m.aktif?'':' off');b.textContent=m.aktif?'Dibuka':'Ditutup';c.append(b)});
   tw.append(tb);
 }
+
+let pesertaAktif=[];
+async function muatPesertaAktif(){
+  if(PERAN!=='admin')return;
+  const info=$('#aktifInfo'),tw=$('#aktifList');
+  info.textContent='Memuat peserta aktif...';
+  const j=await api('uo_admin_daftar_peserta_aktif',{p_password:PW});
+  if(!j.ok){info.textContent=pesanErr(j);tw.innerHTML='';return}
+  pesertaAktif=Array.isArray(j.peserta)?j.peserta:[];tw.innerHTML='';
+  info.textContent=pesertaAktif.length?pesertaAktif.length+' siswa sedang aktif. Status diperbarui otomatis.':'Belum ada siswa yang sedang login/mengerjakan ujian.';
+  if(!pesertaAktif.length)return;
+  const tb=document.createElement('table');tb.innerHTML='<tr><th>Nama</th><th>NIS</th><th>Kelas</th><th>Mata pelajaran</th><th>Progres</th><th>Waktu berakhir</th><th>Aksi</th></tr>';
+  pesertaAktif.forEach(r=>{
+    const tr=tb.insertRow();
+    [r.nama,r.nis,r.kelas||'-',r.mapel,(Number(r.jumlah_dijawab)||0)+' dijawab · soal '+(Number(r.soal_terakhir)||1),r.waktu_akhir?new Date(r.waktu_akhir).toLocaleTimeString('id-ID'):'-'].forEach(v=>tr.insertCell().textContent=v);
+    const td=tr.insertCell(),b=document.createElement('button');b.className='btn alt';b.textContent='Reset peserta';b.title='Akhiri sesi peserta dan kembalikan ke halaman login';
+    b.onclick=async()=>{
+      if(!confirm('Reset sesi '+r.nama+' ('+r.nis+') pada '+r.mapel+'? Siswa akan diarahkan kembali ke halaman login saat HP terhubung. Data nilai yang sudah tersimpan tidak dihapus.'))return;
+      b.disabled=true;b.textContent='Memproses...';
+      const z=await api('uo_admin_reset_peserta_aktif',{p_password:PW,p_mapel_id:Number(r.mapel_id),p_nis:r.nis});
+      if(!z.ok){alert(pesanErr(z));b.disabled=false;b.textContent='Reset peserta';return}
+      alert('Permintaan reset dikirim. HP siswa akan kembali ke halaman login saat tersambung ke internet.');await muatPesertaAktif();
+    };
+    td.append(b);
+  });
+  tw.append(tb);
+}
+$('#aktifMuat').onclick=muatPesertaAktif;
+setInterval(()=>{if(PERAN==='admin'&&$('#guru').classList.contains('on')&&document.querySelector('#guru .pg[data-pg="aktif"]')?.classList.contains('on'))muatPesertaAktif()},10000);
 
 let USER='';
 $('#masuk').onclick=async()=>{
@@ -1001,7 +1097,7 @@ $('#psimpan').onclick=async()=>{
 };
 
 /* ===== mulai ===== */
-if(S&&PAKET){route();trySend()}
+if(S&&PAKET){if(paketSiap()){save();route();trySend()}else{$('#nis').value=S.nis||'';show('login');}}
 isiMapel();
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 </script>

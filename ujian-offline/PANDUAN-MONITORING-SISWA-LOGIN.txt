@@ -1,0 +1,26 @@
+PANDUAN MONITORING SISWA LOGIN DAN RESET PESERTA AKTIF
+
+FITUR BARU
+1. Admin memiliki menu "Siswa Login" untuk melihat peserta yang sedang mengerjakan.
+2. Daftar menampilkan nama, NIS, kelas, mata pelajaran, jumlah soal dijawab, nomor soal terakhir, dan perkiraan waktu berakhir.
+3. Daftar diperbarui otomatis setiap 10 detik selama halaman Siswa Login dibuka.
+4. Admin dapat menekan "Reset peserta" untuk meminta HP siswa kembali ke halaman login.
+5. Reset peserta aktif TIDAK menghapus daftar siswa, soal, ataupun nilai/hasil yang sudah tersimpan.
+
+LANGKAH PEMASANGAN (WAJIB BERURUTAN)
+1. Buka Supabase Dashboard > SQL Editor.
+2. Buka file MIGRASI-MONITORING-RESET-PESERTA.sql dari folder ini.
+3. Salin seluruh isinya ke SQL Editor, lalu jalankan SATU KALI.
+4. Pastikan muncul status berhasil. Jangan jalankan SQL reset/drop/truncate.
+5. Backup folder ujian-offline yang sekarang di GitHub.
+6. Ganti hanya folder ujian-offline dengan isi ZIP versi baru ini.
+7. Jangan mengubah folder ujian.
+8. Setelah GitHub Pages selesai deploy, tutup lalu buka kembali aplikasi. Di HP gunakan refresh penuh jika perlu.
+
+CATATAN PENTING
+- Siswa harus memiliki koneksi internet agar status login terkirim ke Supabase. Karena aplikasi mendukung pengerjaan offline, siswa yang benar-benar offline tidak dapat terlihat real-time oleh Admin.
+- Daftar Admin hanya menampilkan heartbeat 90 detik terakhir. Jika HP kehilangan koneksi, peserta akan hilang dari daftar setelah batas tersebut.
+- Perintah reset dikirim melalui Supabase. Jika HP siswa sedang offline, reset diterapkan ketika HP kembali online dan aplikasi melakukan pemeriksaan sesi.
+- Reset peserta aktif mengakhiri sesi lokal siswa dan mengembalikannya ke halaman login. Siswa dapat login ulang sesuai arahan pengawas.
+- Fitur reset aktif berbeda dari Reset pada Rekap Hasil. Reset aktif tidak menghapus hasil; reset hasil tetap merupakan tindakan terpisah.
+- Migrasi SQL menambahkan tabel dan RPC baru saja. Tidak ada data lama yang dihapus.

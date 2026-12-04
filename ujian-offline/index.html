@@ -396,9 +396,11 @@ summary{cursor:pointer;font-weight:600;margin-top:12px}
             <h2>Unggah soal per mata pelajaran</h2>
             <label for="sm" style="margin-top:0">Mata pelajaran</label><select id="sm"></select>
             <p class="mut" id="sdet" style="margin:6px 0 0"></p>
-            <a class="btn alt" href="template-soal.xlsx" download>Unduh template soal</a>\n            <p class="mut">Template memakai 12 kolom seperti contoh. Mendukung PG Sederhana, PG Kompleks (MCMA), dan PG Kategori (Benar/Salah per pernyataan).</p>
+            <a class="btn alt" href="template-soal.xlsx" download>Unduh template soal</a>
+            <p class="mut">Template memakai 12 kolom seperti contoh. Mendukung PG Sederhana, PG Kompleks (MCMA), dan PG Kategori (Benar/Salah per pernyataan).</p>
             <label for="fx">Unggah soal yang sudah diisi (.xlsx)</label>
             <input id="fx" type="file" accept=".xlsx,.xls">
+            <div id="uploadStatus" class="mut" style="margin-top:10px;padding:10px 12px;border:1px solid #d7e1ef;border-radius:10px;background:#f8fbff" role="status">Pilih mata pelajaran untuk melihat status soal yang tersimpan di server.</div>
             <p class="msg" id="gm" role="status"></p>
             <div id="cek"></div>
             <button class="btn" id="buat" disabled>Kirim soal ke server</button>
@@ -763,6 +765,21 @@ function isiPilih(sel,semua){
 function detailSoal(){
   const m=MP.find(x=>String(x.id)===$('#sm').value);
   $('#sdet').textContent=m?'Token: '+m.token+' · '+m.durasi+' menit · '+(Number(m.soal)>0?'SUDAH UPLOAD SOAL ('+m.soal+')':'BELUM UPLOAD SOAL')+' · '+(m.aktif?'ujian dibuka':'ujian ditutup')+(m.hasil?' · sudah ada '+m.hasil+' hasil siswa':''):'';
+  const box=$('#uploadStatus');
+  if(!box)return;
+  if(!m){
+    box.textContent='Pilih mata pelajaran untuk melihat status soal yang tersimpan di server.';
+    box.style.borderColor='#d7e1ef';
+    box.style.background='#f8fbff';
+  }else if(Number(m.soal)>0){
+    box.textContent='✓ SOAL SUDAH TERSIMPAN DI SERVER — '+Number(m.soal)+' soal untuk mata pelajaran "'+m.nama+'". File Excel yang dipilih sebelumnya tidak ditampilkan kembali karena yang disimpan di database adalah isi soalnya, bukan file Excel aslinya.';
+    box.style.borderColor='#86c99a';
+    box.style.background='#f0fff4';
+  }else{
+    box.textContent='BELUM ADA SOAL TERSIMPAN untuk mata pelajaran "'+m.nama+'". Pilih file Excel lalu tekan Kirim soal ke server.';
+    box.style.borderColor='#e7c58a';
+    box.style.background='#fffaf0';
+  }
 }
 $('#sm').onchange=detailSoal;
 async function muatMapel(){
@@ -855,7 +872,7 @@ $('#buat').onclick=async()=>{
   if(mp.hasil>0&&!confirm('Mata pelajaran ini sudah punya '+mp.hasil+' hasil siswa. Mengganti soal bisa membuat nilai lama tidak cocok. Lanjutkan?'))return;
   msg('#gm','Mengirim...');$('#buat').disabled=true;
   const j=await api('uo_simpan_soal_akun',{p_username:USER,p_password:PW,p_mapel_id:id,p_soal:GS.map(x=>({id:x.id,t:x.t,o:x.o,kunci:x.kunci,jenis_soal:x.jenis,bentuk_soal:x.bentuk,kode_grup_stimulus:x.grup,bobot_skor:x.bobot}))});
-  if(j.ok){msg('#gm',j.jumlah+' soal tersimpan untuk "'+mp.nama+'". Siswa memilih mata pelajaran ini lalu memasukkan token '+mp.token+'.',1);muatMapel()}
+  if(j.ok){msg('#gm',j.jumlah+' soal berhasil disimpan untuk "'+mp.nama+'".',1);await muatMapel();$('#sm').value=String(id);detailSoal()}
   else bad(pesanErr(j));
   $('#buat').disabled=!GS.length;
 };

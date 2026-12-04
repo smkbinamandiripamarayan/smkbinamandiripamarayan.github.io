@@ -287,9 +287,10 @@ summary{cursor:pointer;font-weight:600;margin-top:12px}
     <div class="glcard">
       <div class="glhead"><b>Panel ASAJ</b><span>Masuk sebagai Admin atau Guru</span></div>
       <div class="glbody">
+        <label for="guser">Username guru <span class="mut" style="font-weight:400">(kosongkan jika Admin)</span></label>
+        <input id="guser" autocomplete="username" placeholder="Username akun guru">
         <label for="gpw">Password</label>
-        <input id="gpw" type="password" autocomplete="off" placeholder="Masukkan password">
-        <p class="mut" style="margin:8px 0 0;font-size:.85rem">Admin memakai password admin. Guru memakai password guru dari admin.</p>
+        <input id="gpw" type="password" autocomplete="current-password" placeholder="Masukkan password">
         <p class="msg" id="lm" role="status"></p>
         <button class="btn" id="masuk">Masuk</button>
       </div>
@@ -306,6 +307,7 @@ summary{cursor:pointer;font-weight:600;margin-top:12px}
         <button data-pg="dash" class="on"><svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/></svg>Dashboard</button>
         <button data-pg="mapel" data-peran="admin"><svg viewBox="0 0 24 24"><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 19V5"/></svg>Mata pelajaran</button>
         <button data-pg="siswa" data-peran="admin"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><path d="M16 4.5a3 3 0 0 1 0 6"/><path d="M17.5 14.3c2 .7 3.5 2.7 3.5 5.7"/></svg>Data siswa</button>
+        <button data-pg="akun" data-peran="admin"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><path d="M16 11l2 2 4-4"/></svg>Akun guru</button>
         <button data-pg="soal"><svg viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="M12 17v-6"/><path d="M9.5 13.5L12 11l2.5 2.5"/></svg>Kirim soal</button>
         <button data-pg="rekap"><svg viewBox="0 0 24 24"><path d="M4 20V10"/><path d="M10 20V4"/><path d="M16 20v-7"/><path d="M22 20H2"/></svg>Rekap hasil</button>
         <button data-pg="pw" data-peran="admin"><svg viewBox="0 0 24 24"><circle cx="8" cy="15" r="4"/><path d="M11 12l9-9"/><path d="M16 7l3 3"/></svg>Password</button>
@@ -348,6 +350,18 @@ summary{cursor:pointer;font-weight:600;margin-top:12px}
             <h2>Unggah daftar siswa</h2>
             <p class="mut" style="margin-top:0">Hanya siswa yang ada di daftar ini yang bisa mengikuti ujian. Kolom: NIS, Nama, Kelas (tulis kelas sama persis dengan kelas di mata pelajaran).</p>
             <p class="mut" id="sinfo" role="status"></p>
+            <div class="tw" id="slist"></div>
+            <div class="box" id="sedit" style="display:none;margin-top:14px">
+              <h2>Ubah data siswa</h2>
+              <div class="row">
+                <div><label for="seold">NIS lama</label><input id="seold" readonly></div>
+                <div><label for="senis">NIS baru</label><input id="senis"></div>
+                <div><label for="senama">Nama siswa</label><input id="senama"></div>
+                <div><label for="sekelas">Kelas</label><input id="sekelas"></div>
+              </div>
+              <button class="btn" id="sesimpan">Simpan perubahan siswa</button>
+              <button class="btn alt" id="sebatal">Batal</button>
+            </div>
             <a class="btn alt" href="template-siswa.xlsx" download>Unduh template data siswa</a>
             <label for="fs">Unggah daftar siswa (.xlsx)</label>
             <input id="fs" type="file" accept=".xlsx,.xls">
@@ -355,6 +369,25 @@ summary{cursor:pointer;font-weight:600;margin-top:12px}
             <p class="msg" id="sm2" role="status"></p>
             <button class="btn" id="skirim" disabled>Kirim daftar siswa ke server</button>
           </div>
+        </div>
+
+        <div class="pg" data-pg="akun" data-peran="admin">
+          <h1 class="pt">Akun guru</h1><p class="crumb">Dashboard / Akun guru</p>
+          <div class="box">
+            <h2>Buat atau ubah akun guru</h2>
+            <div class="row">
+              <div><label for="agnama">Nama guru</label><input id="agnama" placeholder="Nama lengkap guru"></div>
+              <div><label for="aguser">Username</label><input id="aguser" autocomplete="off" placeholder="Contoh: guru.mplb"></div>
+              <div><label for="agpass">Password</label><input id="agpass" type="password" autocomplete="new-password" placeholder="Password akun guru"></div>
+            </div>
+            <label for="agmapel">Mata pelajaran yang diampu (bisa pilih lebih dari satu)</label>
+            <select id="agmapel" multiple size="6" style="min-height:130px"></select>
+            <p class="mut">Saat mengubah akun, kosongkan password jika ingin mempertahankan password lama. Guru hanya dapat melihat dan mengelola mata pelajaran yang dipilih.</p>
+            <p class="msg" id="agm" role="status"></p>
+            <button class="btn" id="agsimpan">Simpan akun guru</button>
+            <button class="btn alt" id="agbatal" style="display:none">Batal ubah</button>
+          </div>
+          <div class="box"><h2>Daftar akun guru</h2><div class="tw" id="aglist"></div></div>
         </div>
 
         <div class="pg" data-pg="soal">
@@ -682,7 +715,7 @@ let PW='',PERAN='',MP=[],EDIT=null,SISWA=[];
 function halaman(n){
   document.querySelectorAll('#guru .pg').forEach(e=>e.classList.toggle('on',e.dataset.pg===n));
   document.querySelectorAll('#guru .gnav button').forEach(b=>b.classList.toggle('on',b.dataset.pg===n));
-  if(n==='dash')dash();scrollTo(0,0);
+  if(n==='dash')dash();if(n==='akun'&&PERAN==='admin')muatAkunGuru();scrollTo(0,0);
 }
 document.querySelectorAll('#guru .gnav button').forEach(b=>b.onclick=()=>halaman(b.dataset.pg));
 let SISWATOT=0;
@@ -695,24 +728,28 @@ function dash(){
   });
   const tw=$('#dtab');tw.innerHTML='';
   if(!MP.length){tw.textContent='Belum ada mata pelajaran.';return}
-  const tb=document.createElement('table');tb.innerHTML='<tr><th>Mata pelajaran</th><th>Kelas</th><th>Token</th><th>Durasi</th><th>Soal</th><th>Hasil</th><th>Status</th></tr>';
-  MP.forEach(m=>{const r=tb.insertRow();[m.nama,m.kelas||'semua',m.token,m.durasi+' menit',m.soal,m.hasil].forEach(v=>{r.insertCell().textContent=v});const c=r.insertCell(),b=document.createElement('span');b.className='bd'+(m.aktif?'':' off');b.textContent=m.aktif?'Dibuka':'Ditutup';c.append(b)});
+  const tb=document.createElement('table');tb.innerHTML='<tr><th>Mata pelajaran</th><th>Kelas</th><th>Token</th><th>Durasi</th><th>Jumlah soal</th><th>Status soal</th><th>Hasil</th><th>Status ujian</th></tr>';
+  MP.forEach(m=>{const r=tb.insertRow();[m.nama,m.kelas||'semua',m.token,m.durasi+' menit',m.soal].forEach(v=>{r.insertCell().textContent=v});const sc=r.insertCell(),sb=document.createElement('span');sb.className='bd'+(Number(m.soal)>0?'':' off');sb.textContent=Number(m.soal)>0?'Sudah upload':'Belum upload';sc.append(sb);r.insertCell().textContent=m.hasil;const c=r.insertCell(),b=document.createElement('span');b.className='bd'+(m.aktif?'':' off');b.textContent=m.aktif?'Dibuka':'Ditutup';c.append(b)});
   tw.append(tb);
 }
 
+let USER='';
 $('#masuk').onclick=async()=>{
-  const pw=$('#gpw').value;if(!pw)return msg('#lm','Isi password.',0);
+  const pw=$('#gpw').value,user=$('#guser').value.trim();
+  if(!pw)return msg('#lm','Isi password.',0);
+  if(user&&!/^[a-zA-Z0-9._-]{3,40}$/.test(user))return msg('#lm','Username hanya boleh berisi huruf, angka, titik, garis bawah, atau tanda hubung (3–40 karakter).',0);
   msg('#lm','Memeriksa...');
-  const j=await api('uo_cek_login',{p_password:pw});
+  const j=await api('uo_cek_login_akun',{p_username:user,p_password:pw});
   if(!j.ok)return msg('#lm',pesanErr(j),0);
-  PW=pw;PERAN=j.peran;msg('#lm','');
+  PW=pw;USER=user;PERAN=j.peran;msg('#lm','');
   $('#gLogin').style.display='none';$('#gPanel').style.display='block';
-  $('#who').textContent=PERAN==='admin'?'Admin':'Guru';
+  $('#who').textContent=PERAN==='admin'?'Admin':('Guru · '+(j.nama||user));
   document.querySelectorAll('[data-peran=admin]').forEach(e=>e.style.display=PERAN==='admin'?'':'none');
-  await muatMapel();if(PERAN==='admin')await muatSiswa();
+  await muatMapel();
+  if(PERAN==='admin'){await muatSiswa();await muatAkunGuru()}
   halaman('dash');
 };
-$('#keluar').onclick=()=>{PW='';PERAN='';MP=[];SISWATOT=0;$('#gpw').value='';$('#gPanel').style.display='none';$('#gLogin').style.display='block'};
+$('#keluar').onclick=()=>{PW='';USER='';PERAN='';MP=[];SISWATOT=0;$('#gpw').value='';$('#guser').value='';$('#gPanel').style.display='none';$('#gLogin').style.display='block'};
 
 function isiPilih(sel,semua){
   const el=$(sel),cur=el.value;el.innerHTML='';
@@ -722,19 +759,20 @@ function isiPilih(sel,semua){
 }
 function detailSoal(){
   const m=MP.find(x=>String(x.id)===$('#sm').value);
-  $('#sdet').textContent=m?'Token: '+m.token+' · '+m.durasi+' menit · soal tersimpan: '+m.soal+' · '+(m.aktif?'dibuka':'ditutup')+(m.hasil?' · sudah ada '+m.hasil+' hasil siswa':''):'';
+  $('#sdet').textContent=m?'Token: '+m.token+' · '+m.durasi+' menit · '+(Number(m.soal)>0?'SUDAH UPLOAD SOAL ('+m.soal+')':'BELUM UPLOAD SOAL')+' · '+(m.aktif?'ujian dibuka':'ujian ditutup')+(m.hasil?' · sudah ada '+m.hasil+' hasil siswa':''):'';
 }
 $('#sm').onchange=detailSoal;
 async function muatMapel(){
-  const j=await api('uo_daftar_mapel_staf',{p_password:PW});
+  const j=await api('uo_daftar_mapel_staf_akun',{p_username:USER,p_password:PW});
   if(!j.ok)return msg('#mm',pesanErr(j),0);
   MP=j.mapel||[];
   isiPilih('#sm',false);isiPilih('#rsel',PERAN==='admin');detailSoal();dash();
   const tw=$('#mlist');tw.innerHTML='';
   if(!MP.length)return;
-  const tb=document.createElement('table');tb.innerHTML='<tr><th>Mapel</th><th>Kelas</th><th>Token</th><th>Soal</th><th>Status</th><th></th></tr>';
+  const tb=document.createElement('table');tb.innerHTML='<tr><th>Mapel</th><th>Kelas</th><th>Token</th><th>Jumlah soal</th><th>Status upload soal</th><th>Status ujian</th><th></th></tr>';
   MP.forEach(m=>{
-    const r=tb.insertRow();[m.nama,m.kelas||'semua',m.token,m.soal,m.aktif?'dibuka':'ditutup'].forEach(v=>{r.insertCell().textContent=v});
+    const r=tb.insertRow();[m.nama,m.kelas||'semua',m.token,m.soal].forEach(v=>{r.insertCell().textContent=v});
+    const st=r.insertCell(),badge=document.createElement('span');badge.className='bd'+(Number(m.soal)>0?'':' off');badge.textContent=Number(m.soal)>0?'Sudah upload':'Belum upload';st.append(badge);r.insertCell().textContent=m.aktif?'dibuka':'ditutup';
     const c=r.insertCell(),u=document.createElement('button'),h=document.createElement('button');
     u.className=h.className='btn alt';u.style.margin='0 0 6px';h.style.margin='0';u.textContent='Ubah';h.textContent='Hapus';
     u.onclick=()=>{EDIT=m.id;$('#mn').value=m.nama;$('#mk').value=m.kelas;$('#md').value=m.durasi;$('#mt').value=m.token;$('#ma').checked=m.aktif;$('#mbatal').style.display='block';msg('#mm','Mengubah "'+m.nama+'". Tekan Simpan setelah selesai.');scrollTo(0,0)};
@@ -759,11 +797,34 @@ $('#msimpan').onclick=async()=>{
   resetMapel();msg('#mm','Tersimpan.',1);muatMapel();
 };
 
+let SISWA_EDIT=null;
 async function muatSiswa(){
   const j=await api('uo_admin_lihat_siswa',{p_password:PW});
-  SISWATOT=j.ok?Number(j.total)||0:0;dash();
-  $('#sinfo').textContent=j.ok?(j.total?'Siswa terdaftar: '+j.total+' ('+j.kelas.map(k=>k.kelas+': '+k.jumlah).join(', ')+')':'Belum ada siswa terdaftar.'):'';
+  if(!j.ok){$('#sinfo').textContent=pesanErr(j);return}
+  SISWATOT=Number(j.total)||0;dash();
+  $('#sinfo').textContent=j.total?'Siswa terdaftar: '+j.total+' ('+(j.kelas||[]).map(k=>k.kelas+': '+k.jumlah).join(', ')+')':'Belum ada siswa terdaftar.';
+  const tw=$('#slist');tw.innerHTML='';
+  const data=j.siswa||[];
+  if(!data.length){tw.textContent='Belum ada data siswa.';return}
+  const tb=document.createElement('table');tb.innerHTML='<tr><th>NIS</th><th>Nama</th><th>Kelas</th><th>Aksi</th></tr>';
+  data.forEach(st=>{
+    const r=tb.insertRow();[st.nis,st.nama,st.kelas||''].forEach(v=>r.insertCell().textContent=v);
+    const c=r.insertCell(),e=document.createElement('button'),d=document.createElement('button');
+    e.className=d.className='btn alt';e.textContent='Ubah';d.textContent='Hapus';
+    e.onclick=()=>{SISWA_EDIT=st.nis;$('#seold').value=st.nis;$('#senis').value=st.nis;$('#senama').value=st.nama;$('#sekelas').value=st.kelas||'';$('#sedit').style.display='block';$('#sedit').scrollIntoView({behavior:'smooth',block:'center'})};
+    d.onclick=async()=>{if(!confirm('Hapus data siswa '+st.nama+' ('+st.nis+')? Jika siswa sudah memiliki hasil ujian, data tidak dapat dihapus agar riwayat nilai tetap aman.'))return;const z=await api('uo_admin_hapus_siswa',{p_password:PW,p_nis:st.nis});if(z.ok){msg('#sm2','Data siswa dihapus.',1);await muatSiswa()}else msg('#sm2',pesanErr(z),0)};
+    c.append(e,d);
+  });
+  tw.append(tb);
 }
+$('#sesimpan').onclick=async()=>{
+  const nis=$('#senis').value.trim(),nama=$('#senama').value.trim(),kelas=$('#sekelas').value.trim();
+  if(!nis||!nama)return msg('#sm2','NIS dan nama siswa wajib diisi.',0);
+  const z=await api('uo_admin_ubah_siswa',{p_password:PW,p_nis_lama:SISWA_EDIT,p_nis_baru:nis,p_nama:nama,p_kelas:kelas});
+  if(!z.ok)return msg('#sm2',pesanErr(z),0);
+  $('#sedit').style.display='none';SISWA_EDIT=null;msg('#sm2','Data siswa berhasil diperbarui.',1);await muatSiswa();
+};
+$('#sebatal').onclick=()=>{$('#sedit').style.display='none';SISWA_EDIT=null};
 $('#fs').onchange=async e=>{
   const f=e.target.files[0];SISWA=[];$('#skirim').disabled=true;if(!f)return;
   try{
@@ -782,7 +843,7 @@ $('#skirim').onclick=async()=>{
   if($('#sganti').checked&&!confirm('Seluruh daftar siswa lama akan dihapus dan diganti. Lanjutkan?'))return;
   msg('#sm2','Mengirim...');$('#skirim').disabled=true;
   const j=await api('uo_admin_simpan_siswa',{p_password:PW,p_siswa:SISWA,p_ganti:$('#sganti').checked});
-  if(j.ok){msg('#sm2','Tersimpan. Total siswa terdaftar: '+j.total+'.',1);muatSiswa()}else{msg('#sm2',pesanErr(j),0);$('#skirim').disabled=false}
+  if(j.ok){msg('#sm2','Tersimpan. Total siswa terdaftar: '+j.total+'.',1);await muatSiswa()}else{msg('#sm2',pesanErr(j),0);$('#skirim').disabled=false}
 };
 
 $('#buat').onclick=async()=>{
@@ -790,10 +851,38 @@ $('#buat').onclick=async()=>{
   if(!id)return bad('Pilih mata pelajaran dulu.');
   if(mp.hasil>0&&!confirm('Mata pelajaran ini sudah punya '+mp.hasil+' hasil siswa. Mengganti soal bisa membuat nilai lama tidak cocok. Lanjutkan?'))return;
   msg('#gm','Mengirim...');$('#buat').disabled=true;
-  const j=await api('uo_simpan_soal',{p_password:PW,p_mapel_id:id,p_soal:GS.map(x=>({id:x.id,t:x.t,o:x.o,kunci:x.kunci,jenis_soal:x.jenis,bentuk_soal:x.bentuk,kode_grup_stimulus:x.grup,bobot_skor:x.bobot}))});
+  const j=await api('uo_simpan_soal_akun',{p_username:USER,p_password:PW,p_mapel_id:id,p_soal:GS.map(x=>({id:x.id,t:x.t,o:x.o,kunci:x.kunci,jenis_soal:x.jenis,bentuk_soal:x.bentuk,kode_grup_stimulus:x.grup,bobot_skor:x.bobot}))});
   if(j.ok){msg('#gm',j.jumlah+' soal tersimpan untuk "'+mp.nama+'". Siswa memilih mata pelajaran ini lalu memasukkan token '+mp.token+'.',1);muatMapel()}
   else bad(pesanErr(j));
   $('#buat').disabled=!GS.length;
+};
+
+let AGEDIT=null;
+function resetAkunGuru(){AGEDIT=null;$('#agnama').value=$('#aguser').value=$('#agpass').value='';Array.from($('#agmapel').options).forEach(o=>o.selected=false);$('#agbatal').style.display='none'}
+async function muatAkunGuru(){
+  if(PERAN!=='admin')return;
+  const sel=$('#agmapel');sel.innerHTML='';
+  MP.forEach(m=>{const o=document.createElement('option');o.value=String(m.id);o.textContent=m.nama+(m.kelas?' ('+m.kelas+')':'');sel.append(o)});
+  const j=await api('uo_admin_daftar_akun_guru',{p_password:PW});
+  if(!j.ok){msg('#agm',pesanErr(j),0);return}
+  const tw=$('#aglist');tw.innerHTML='';const rows=j.akun||[];
+  if(!rows.length){tw.textContent='Belum ada akun guru.';return}
+  const tb=document.createElement('table');tb.innerHTML='<tr><th>Nama guru</th><th>Username</th><th>Mata pelajaran</th><th>Aksi</th></tr>';
+  rows.forEach(a=>{const r=tb.insertRow();[a.nama,a.username,(a.mapel||[]).join(', ')].forEach(v=>r.insertCell().textContent=v||'');const c=r.insertCell(),e=document.createElement('button'),d=document.createElement('button');e.className=d.className='btn alt';e.textContent='Ubah';d.textContent='Hapus';e.onclick=()=>{AGEDIT=a.id;$('#agnama').value=a.nama;$('#aguser').value=a.username;$('#agpass').value='';Array.from(sel.options).forEach(o=>o.selected=(a.mapel_ids||[]).map(String).includes(o.value));$('#agbatal').style.display='inline-block';msg('#agm','Mengubah akun '+a.username+'. Kosongkan password jika tidak ingin menggantinya.',1);scrollTo(0,0)};d.onclick=async()=>{if(!confirm('Hapus akun guru '+a.username+'?'))return;const z=await api('uo_admin_hapus_akun_guru',{p_password:PW,p_id:a.id});if(z.ok){msg('#agm','Akun guru dihapus.',1);await muatAkunGuru()}else msg('#agm',pesanErr(z),0)};c.append(e,d)});
+  tw.append(tb);
+}
+$('#agbatal').onclick=()=>{resetAkunGuru();msg('#agm','')};
+$('#agsimpan').onclick=async()=>{
+  const nama=$('#agnama').value.trim(),username=$('#aguser').value.trim(),password=$('#agpass').value;
+  const mapel_ids=Array.from($('#agmapel').selectedOptions).map(o=>Number(o.value));
+  if(!nama||!username)return msg('#agm','Nama guru dan username wajib diisi.',0);
+  if(!/^[a-zA-Z0-9._-]{3,40}$/.test(username))return msg('#agm','Username 3–40 karakter; gunakan huruf, angka, titik, garis bawah, atau tanda hubung.',0);
+  if(!AGEDIT&&!password)return msg('#agm','Password wajib diisi untuk akun baru.',0);
+  if(mapel_ids.length===0)return msg('#agm','Pilih minimal satu mata pelajaran.',0);
+  msg('#agm','Menyimpan akun...');
+  const z=await api('uo_admin_simpan_akun_guru',{p_password:PW,p_id:AGEDIT,p_nama:nama,p_username:username,p_password_baru:password,p_mapel_ids:mapel_ids});
+  if(!z.ok)return msg('#agm',pesanErr(z),0);
+  resetAkunGuru();msg('#agm','Akun guru berhasil disimpan.',1);await muatAkunGuru();
 };
 
 let RUJ='rekap',RID=[];
@@ -809,7 +898,7 @@ $('#muat').onclick=async()=>{
   const bad=t=>msg('#rm',t,0),v=$('#rsel').value;
   if(PERAN==='guru'&&!v)return bad('Pilih mata pelajaran dulu.');
   msg('#rm','Memuat...');
-  const j=await api('uo_lihat_hasil',{p_password:PW,p_mapel_id:v?Number(v):null});
+  const j=await api('uo_lihat_hasil_akun',{p_username:USER,p_password:PW,p_mapel_id:v?Number(v):null});
   if(!j.ok)return bad(pesanErr(j));
   const m=MP.find(x=>String(x.id)===v);RUJ=m?m.nama:'semua';
   RID=j.hasil.map(h=>h.mapel_id);

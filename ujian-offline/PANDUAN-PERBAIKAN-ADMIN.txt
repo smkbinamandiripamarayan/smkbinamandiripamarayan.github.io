@@ -1,0 +1,25 @@
+PERBAIKAN PANEL ADMIN DAN AKUN GURU - SMK BINA MANDIRI
+
+ISI PERUBAHAN
+1. Keterangan password lama pada halaman login dihilangkan.
+2. Login Admin: username dikosongkan, gunakan password Admin yang sudah ada.
+3. Login Guru: gunakan username dan password akun yang dibuat Admin.
+4. Data siswa ditampilkan dalam tabel dan Admin dapat mengubah atau menghapusnya. Penghapusan ditolak jika siswa sudah memiliki hasil ujian agar riwayat nilai aman.
+5. Daftar mata pelajaran menampilkan status soal: Sudah upload / Belum upload.
+6. Admin dapat membuat satu akun guru dan menetapkan satu atau beberapa mata pelajaran. Guru hanya dapat mengunggah soal dan melihat hasil pada mata pelajaran yang ditugaskan.
+
+URUTAN PEMASANGAN
+1. Backup ZIP/folder ujian-offline yang sedang aktif.
+2. Di Supabase SQL Editor, jalankan MIGRASI-TEMPLATE-SOAL-CBT.sql terlebih dahulu jika belum pernah dijalankan.
+3. Jalankan MIGRASI-ADMIN-SISWA-AKUN-GURU.sql satu kali.
+4. Pastikan SQL selesai tanpa error.
+5. Ganti hanya folder ujian-offline di GitHub dengan folder ujian-offline dari ZIP ini. Folder ujian tidak disentuh.
+6. Buka aplikasi, login sebagai Admin (username dikosongkan), masuk menu Akun guru, buat akun, lalu pilih mata pelajaran yang diampu.
+7. Guru login menggunakan username dan password yang dibuat Admin.
+
+CATATAN
+- Jangan hapus tabel atau data lama.
+- Password akun guru disimpan dalam bentuk hash bcrypt melalui pgcrypto.
+- Uji dahulu dengan satu akun guru dan satu mata pelajaran sebelum digunakan seluruh guru.
+- Jika SQL migration gagal, jangan lanjut mengganti file GitHub; kirim pesan error SQL untuk diperiksa.
+- Ini perubahan kode dan SQL yang belum diuji langsung pada project Supabase produksi.

@@ -287,7 +287,7 @@ summary{cursor:pointer;font-weight:600;margin-top:12px}
     <div class="glcard">
       <div class="glhead"><b>Panel ASAJ</b><span>Masuk sebagai Admin atau Guru</span></div>
       <div class="glbody">
-        <label for="guser">Username guru <span class="mut" style="font-weight:400">(kosongkan jika Admin)</span></label>
+        <label for="guser">Username</label>
         <input id="guser" autocomplete="username" placeholder="Username akun guru">
         <label for="gpw">Password</label>
         <input id="gpw" type="password" autocomplete="current-password" placeholder="Masukkan password">
@@ -715,7 +715,10 @@ let PW='',PERAN='',MP=[],EDIT=null,SISWA=[];
 function halaman(n){
   document.querySelectorAll('#guru .pg').forEach(e=>e.classList.toggle('on',e.dataset.pg===n));
   document.querySelectorAll('#guru .gnav button').forEach(b=>b.classList.toggle('on',b.dataset.pg===n));
-  if(n==='dash')dash();if(n==='akun'&&PERAN==='admin')muatAkunGuru();scrollTo(0,0);
+  if(n==='dash')dash();
+  if(n==='siswa'&&PERAN==='admin')muatSiswa();
+  if(n==='akun'&&PERAN==='admin')muatAkunGuru();
+  scrollTo(0,0);
 }
 document.querySelectorAll('#guru .gnav button').forEach(b=>b.onclick=()=>halaman(b.dataset.pg));
 let SISWATOT=0;
@@ -804,8 +807,8 @@ async function muatSiswa(){
   SISWATOT=Number(j.total)||0;dash();
   $('#sinfo').textContent=j.total?'Siswa terdaftar: '+j.total+' ('+(j.kelas||[]).map(k=>k.kelas+': '+k.jumlah).join(', ')+')':'Belum ada siswa terdaftar.';
   const tw=$('#slist');tw.innerHTML='';
-  const data=j.siswa||[];
-  if(!data.length){tw.textContent='Belum ada data siswa.';return}
+  const data=Array.isArray(j.siswa)?j.siswa:[];
+  if(!data.length){tw.textContent='Belum ada data siswa yang dikembalikan server. Periksa SQL PERBAIKAN-TAMPIL-DATA-SISWA.sql.';return}
   const tb=document.createElement('table');tb.innerHTML='<tr><th>NIS</th><th>Nama</th><th>Kelas</th><th>Aksi</th></tr>';
   data.forEach(st=>{
     const r=tb.insertRow();[st.nis,st.nama,st.kelas||''].forEach(v=>r.insertCell().textContent=v);

@@ -1,0 +1,28 @@
+PANDUAN LOGIN DENGAN USERNAME ADMIN
+
+Perubahan:
+- Admin sekarang masuk dengan Username: admin
+- Password: gunakan password Admin yang sudah berlaku sebelumnya.
+- Guru tetap masuk dengan username dan password yang dibuat Admin.
+- Kolom Username wajib diisi untuk kedua jenis akun.
+- Password lama tidak diubah oleh migrasi ini.
+
+Pemasangan:
+1. Backup folder ujian-offline yang sedang aktif.
+2. Supabase > SQL Editor > New query.
+3. Buka MIGRASI-LOGIN-USERNAME-ADMIN.sql, salin seluruh isinya, lalu jalankan satu kali.
+4. Pastikan Supabase menyatakan query berhasil.
+5. Ganti folder ujian-offline di GitHub dengan folder dalam ZIP ini.
+6. Tunggu GitHub Pages selesai deploy, lalu refresh aplikasi (hard refresh).
+
+Login:
+Admin:
+  Username: admin
+  Password: password Admin yang sebelumnya digunakan.
+
+Guru:
+  Username: username guru yang dibuat Admin.
+  Password: password akun guru.
+
+Migrasi ini tidak mengubah password, akun guru, siswa, soal, atau hasil ujian.
+Folder ujian tidak disertakan dan tidak diubah.

@@ -1,0 +1,21 @@
+PERBAIKAN LOGIN DAN DATA SISWA - SMK BINA MANDIRI
+
+Perubahan:
+1. Keterangan tambahan pada halaman login dihapus. Kolom Username tetap digunakan untuk akun guru; untuk Admin, username tetap dikosongkan sesuai mekanisme login yang sudah ada.
+2. Saat menu Data Siswa dibuka, aplikasi otomatis memuat ulang daftar siswa dari Supabase.
+3. Setelah daftar siswa berhasil diunggah ke server, aplikasi memuat ulang tabel siswa.
+4. SQL perbaikan mengubah RPC uo_admin_lihat_siswa agar mengembalikan daftar siswa lengkap, bukan hanya total dan jumlah per kelas.
+
+Pemasangan:
+1. Backup folder ujian-offline yang sedang aktif.
+2. Buka Supabase > SQL Editor.
+3. Jalankan PERBAIKAN-TAMPIL-DATA-SISWA.sql satu kali.
+4. Pastikan query berhasil.
+5. Ganti hanya folder ujian-offline di GitHub dengan folder dari ZIP ini.
+6. Buka aplikasi dan lakukan refresh penuh. Jika masih menampilkan tampilan lama, tutup tab lalu buka kembali aplikasi.
+
+Catatan:
+- Tidak ada perubahan pada folder ujian.
+- Tidak ada perubahan pada akun, password, data siswa, soal, atau hasil yang sudah tersimpan.
+- Fungsi SQL hanya membaca daftar siswa dan mengembalikan datanya ke panel Admin.
+- Uji dahulu dengan beberapa data siswa sebelum digunakan secara luas.

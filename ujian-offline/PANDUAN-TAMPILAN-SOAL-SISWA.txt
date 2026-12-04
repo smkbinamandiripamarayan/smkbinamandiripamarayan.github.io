@@ -1,0 +1,22 @@
+PANDUAN TAMPILAN SOAL SISWA
+
+Perubahan tampilan:
+- Area ujian dibuat dua kolom seperti referensi gambar.
+- Kolom kiri menampilkan stimulus/bacaan.
+- Kolom kanan menampilkan inti pertanyaan dan area jawaban.
+- Aplikasi memisahkan kalimat terakhir sebagai pertanyaan, sedangkan bagian sebelumnya menjadi stimulus. Seluruh teks Excel tetap dipertahankan.
+- PG Sederhana: siswa memilih satu opsi.
+- PG Kompleks (MCMA): siswa dapat memilih lebih dari satu opsi.
+- PG Kategori: setiap pernyataan ditampilkan dengan pilihan Benar dan Salah.
+- Di layar HP, dua kolom otomatis menjadi susunan vertikal agar mudah dibaca.
+
+Pemasangan:
+1. Backup folder ujian-offline yang aktif.
+2. Ganti folder ujian-offline di GitHub dengan folder dari ZIP ini.
+3. Tidak perlu menjalankan SQL tambahan untuk perubahan tampilan.
+4. Tunggu GitHub Pages selesai deploy dan refresh aplikasi.
+5. Uji beberapa soal dari masing-masing bentuk, termasuk nomor 1, 2, dan 3 pada file Excel.
+
+Catatan:
+Pemisahan stimulus dan pertanyaan dilakukan dari teks pada kolom Pertanyaan_dan_Stimulus. Jika suatu soal hanya memiliki satu kalimat, seluruh teks ditampilkan sebagai pertanyaan. Periksa hasil tampilannya sebelum ujian resmi.
+Folder ujian tidak diubah.

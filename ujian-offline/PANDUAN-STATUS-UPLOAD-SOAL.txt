@@ -1,0 +1,22 @@
+PERBAIKAN STATUS UPLOAD SOAL
+
+Perubahan:
+1. Menghilangkan karakter literal "\\n" yang muncul di samping tombol Unduh template soal.
+2. Menambahkan kotak status permanen pada halaman Kirim soal.
+3. Jika soal sudah tersimpan, halaman menampilkan "SOAL SUDAH TERSIMPAN DI SERVER" beserta jumlah soal.
+4. Jika belum ada soal, halaman menampilkan petunjuk untuk memilih file Excel dan mengirimnya.
+5. Setelah upload berhasil, status diperbarui otomatis tanpa perlu memilih ulang mata pelajaran.
+
+Penting:
+Aplikasi menyimpan isi soal ke tabel database, bukan menyimpan file Excel asli sebagai arsip.
+Karena itu, browser tidak dapat menampilkan kembali nama/file Excel pada kotak Choose File setelah halaman dimuat ulang.
+Kotak status baru menampilkan kondisi yang sebenarnya: apakah soal sudah ada di server dan berapa jumlahnya.
+
+Pemasangan:
+1. Backup folder ujian-offline saat ini.
+2. Ganti folder ujian-offline di GitHub dengan folder dari ZIP ini.
+3. Tidak perlu menjalankan SQL tambahan untuk perubahan tampilan ini.
+4. Tunggu GitHub Pages selesai deploy, lalu refresh aplikasi.
+5. Buka menu Kirim soal dan pilih mata pelajaran yang sudah pernah diunggah.
+
+Folder ujian tidak diubah.

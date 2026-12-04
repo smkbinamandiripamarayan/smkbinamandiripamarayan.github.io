@@ -525,8 +525,13 @@ function normalisasiSoal(q,i){
     try{opsi=JSON.parse(opsi)}catch(e){opsi=opsi.split(/\\s*\\|\\s*/)}
   }
   if(!Array.isArray(opsi)){
-    opsi=['a','b','c','d','e'].map(k=>q['pilihan_'+k]??q['opsi_'+k]??q[k.toUpperCase()]??'')
-      .filter(v=>String(v??'').trim()!=='');
+    opsi=[
+      q.pilihan_a??q.opsi_a_atau_p1??q.opsi_a??q.a??q.A??'',
+      q.pilihan_b??q.opsi_b_atau_p2??q.opsi_b??q.b??q.B??'',
+      q.pilihan_c??q.opsi_c_atau_p3??q.opsi_c??q.c??q.C??'',
+      q.pilihan_d??q.opsi_d??q.d??q.D??'',
+      q.pilihan_e??q.opsi_e??q.e??q.E??''
+    ].filter(v=>String(v??'').trim()!=='');
   }
   return {
     ...q,

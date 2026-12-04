@@ -293,15 +293,15 @@ summary{cursor:pointer;font-weight:600;margin-top:12px}
       <div class="xch"><span id="no"></span><button class="rg" id="ragu" aria-pressed="false">Ragu-ragu</button></div>
       <div class="xb">
         <div class="qcols">
-          <section class="qstim-panel" id="stimPanel">
+          <div class="qstim-panel" id="stimPanel">
             <div class="qpanel-title">Stimulus / Bacaan</div>
             <p class="q" id="qstim"></p>
-          </section>
-          <section class="qanswer-panel">
+          </div>
+          <div class="qanswer-panel">
             <div class="qtype" id="qtype"></div>
             <p class="q" id="qprompt"></p>
             <div id="opts"></div>
-          </section>
+          </div>
         </div>
       </div>
       <div class="xn">
@@ -522,7 +522,7 @@ function normalisasiSoal(q,i){
   q=q&&typeof q==='object'?q:{};
   let opsi=q.o??q.opsi??q.pilihan??q.options;
   if(typeof opsi==='string'){
-    try{opsi=JSON.parse(opsi)}catch(e){opsi=opsi.split(/\\s*\\|\\s*/)}
+    try{opsi=JSON.parse(opsi)}catch(e){opsi=opsi.split(/\s*\|\s*/)}
   }
   if(!Array.isArray(opsi)){
     opsi=[
@@ -677,7 +677,7 @@ function pisahStimulusPertanyaan(teks){
   if(!t)return {stimulus:'',pertanyaan:''};
   // Pada template CBT, kalimat terakhir biasanya merupakan perintah/inti pertanyaan.
   // Pemisahan ini menjaga seluruh teks asli; bila tidak ada batas kalimat, tampilkan semuanya sebagai pertanyaan.
-  const batas=[...t.matchAll(/[.!?](?:\\s+|\\n+)(?=[A-Z\\[])/g)];
+  const batas=[...t.matchAll(/[.!?](?:\s+|\n+)(?=[A-Z\[])/g)];
   if(!batas.length)return {stimulus:'',pertanyaan:t};
   const b=batas[batas.length-1].index+batas[batas.length-1][0].length;
   const stimulus=t.slice(0,b).trim();

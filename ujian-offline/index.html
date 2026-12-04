@@ -218,6 +218,23 @@ summary{cursor:pointer;font-weight:600;margin-top:12px}
 .chips{display:flex;justify-content:center;flex-wrap:wrap;gap:8px;margin:10px 0 16px}
 .chips span{background:var(--sel);color:var(--acc);border-radius:999px;padding:5px 14px;font-weight:700;font-size:.88rem}
 .dcard .st{text-align:center}
+
+/* Penyesuaian tampilan ujian di HP siswa */
+@media(max-width:600px){
+  #ujian .ex{padding:10px;gap:10px}
+  #ujian .xc{border-radius:14px}
+  #ujian .xch{padding:12px 14px}
+  #ujian .xb{padding:14px}
+  #ujian .qstim-panel,#ujian .qanswer-panel{padding-left:2px;padding-right:2px}
+  #ujian #qstim,#ujian #qprompt{font-size:var(--fs);line-height:1.65}
+  #ujian .q{font-size:calc(var(--fs) + .05rem);line-height:1.6}
+  #ujian .opt{display:flex;align-items:center;gap:10px;min-height:56px;padding:12px;border-radius:12px}
+  #ujian .opt b{flex:0 0 32px}
+  #ujian #grid{grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
+  #ujian #grid button{min-height:46px}
+  #ujian .xp{padding:14px;border-radius:14px}
+  #ujian .xn{position:sticky;bottom:0;background:var(--bg);padding:10px;z-index:5}
+}
 </style>
 </head>
 <body>

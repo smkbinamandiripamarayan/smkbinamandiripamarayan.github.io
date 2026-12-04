@@ -831,7 +831,7 @@ function detailSoal(){
 }
 $('#sm').onchange=detailSoal;
 async function muatMapel(){
-  const j=await api('uo_daftar_mapel_staf_akun',{p_username:USER,p_password:PW});
+  const j=await api('uo_daftar_mapel_staf_akun',{p_username:PERAN==='admin'?'':USER,p_password:PW});
   if(!j.ok)return msg('#mm',pesanErr(j),0);
   MP=j.mapel||[];
   isiPilih('#sm',false);isiPilih('#rsel',PERAN==='admin');detailSoal();dash();

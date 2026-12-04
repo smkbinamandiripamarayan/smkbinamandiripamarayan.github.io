@@ -831,12 +831,15 @@ function detailSoal(){
 }
 $('#sm').onchange=detailSoal;
 async function muatMapel(){
+  const tw=$('#mlist');tw.innerHTML='Memuat daftar mata pelajaran...';
   const j=await api('uo_daftar_mapel_staf_akun',{p_username:PERAN==='admin'?'':USER,p_password:PW});
-  if(!j.ok)return msg('#mm',pesanErr(j),0);
-  MP=j.mapel||[];
+  if(!j.ok){tw.textContent='Daftar mata pelajaran gagal dimuat.';return msg('#mm',pesanErr(j),0)}
+  if(!Array.isArray(j.mapel)){tw.textContent='Format data mata pelajaran dari server tidak sesuai. Periksa fungsi uo_daftar_mapel_staf_akun di Supabase.';return msg('#mm','Server tidak mengirim daftar mata pelajaran dalam format yang dikenali.',0)}
+  MP=j.mapel;
   isiPilih('#sm',false);isiPilih('#rsel',PERAN==='admin');detailSoal();dash();
-  const tw=$('#mlist');tw.innerHTML='';
-  if(!MP.length)return;
+  tw.innerHTML='';
+  if(!MP.length){tw.textContent='Belum ada mata pelajaran yang dikembalikan server.';return msg('#mm','Daftar mata pelajaran kosong.',0)}
+  msg('#mm','Daftar mata pelajaran berhasil dimuat: '+MP.length+'.',1);
   const tb=document.createElement('table');tb.innerHTML='<tr><th>Mapel</th><th>Kelas</th><th>Token</th><th>Jumlah soal</th><th>Status upload soal</th><th>Status ujian</th><th></th></tr>';
   MP.forEach(m=>{
     const r=tb.insertRow();[m.nama,m.kelas||'semua',m.token,m.soal].forEach(v=>{r.insertCell().textContent=v});
@@ -862,7 +865,7 @@ $('#msimpan').onclick=async()=>{
   msg('#mm','Menyimpan...');
   const j=await api('uo_admin_simpan_mapel',{p_password:PW,p_id:EDIT,p_nama:nama,p_kelas:$('#mk').value.trim(),p_durasi:Number($('#md').value)||90,p_token:token,p_aktif:$('#ma').checked});
   if(!j.ok)return msg('#mm',pesanErr(j),0);
-  resetMapel();msg('#mm','Tersimpan.',1);muatMapel();
+  resetMapel();await muatMapel();if(!$('#mm').classList.contains('bad'))msg('#mm','Tersimpan. Daftar mata pelajaran berhasil diperbarui.',1);
 };
 
 let SISWA_EDIT=null;
@@ -919,7 +922,7 @@ $('#buat').onclick=async()=>{
   if(!id)return bad('Pilih mata pelajaran dulu.');
   if(mp.hasil>0&&!confirm('Mata pelajaran ini sudah punya '+mp.hasil+' hasil siswa. Mengganti soal bisa membuat nilai lama tidak cocok. Lanjutkan?'))return;
   msg('#gm','Mengirim...');$('#buat').disabled=true;
-  const j=await api('uo_simpan_soal_akun',{p_username:USER,p_password:PW,p_mapel_id:id,p_soal:GS.map(x=>({id:x.id,t:x.t,o:x.o,kunci:x.kunci,jenis_soal:x.jenis,bentuk_soal:x.bentuk,kode_grup_stimulus:x.grup,bobot_skor:x.bobot}))});
+  const j=await api('uo_simpan_soal_akun',{p_username:PERAN==='admin'?'':USER,p_password:PW,p_mapel_id:id,p_soal:GS.map(x=>({id:x.id,t:x.t,o:x.o,kunci:x.kunci,jenis_soal:x.jenis,bentuk_soal:x.bentuk,kode_grup_stimulus:x.grup,bobot_skor:x.bobot}))});
   if(j.ok){msg('#gm',j.jumlah+' soal berhasil disimpan untuk "'+mp.nama+'".',1);await muatMapel();$('#sm').value=String(id);detailSoal()}
   else bad(pesanErr(j));
   $('#buat').disabled=!GS.length;
@@ -966,7 +969,7 @@ $('#muat').onclick=async()=>{
   const bad=t=>msg('#rm',t,0),v=$('#rsel').value;
   if(PERAN==='guru'&&!v)return bad('Pilih mata pelajaran dulu.');
   msg('#rm','Memuat...');
-  const j=await api('uo_lihat_hasil_akun',{p_username:USER,p_password:PW,p_mapel_id:v?Number(v):null});
+  const j=await api('uo_lihat_hasil_akun',{p_username:PERAN==='admin'?'':USER,p_password:PW,p_mapel_id:v?Number(v):null});
   if(!j.ok)return bad(pesanErr(j));
   const m=MP.find(x=>String(x.id)===v);RUJ=m?m.nama:'semua';
   RID=j.hasil.map(h=>h.mapel_id);

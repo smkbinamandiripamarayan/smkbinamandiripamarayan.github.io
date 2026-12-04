@@ -516,7 +516,34 @@ async function bagikan(obj,nama,judul){ // file .txt agar bisa dibagikan ke What
 
 /* ================= SISWA ================= */
 // Pulihkan identitas sesi meskipun paket soal gagal dibaca dari cache lokal.
-let PAKET=ld('ujian:paket');if(PAKET&&!PAKET.mapelId)PAKET=null;
+// Normalisasi paket soal dari cache lama maupun server agar nama kolom
+// yang berbeda tidak membuat teks soal/pilihan kosong di layar siswa.
+function normalisasiSoal(q,i){
+  q=q&&typeof q==='object'?q:{};
+  let opsi=q.o??q.opsi??q.pilihan??q.options;
+  if(typeof opsi==='string'){
+    try{opsi=JSON.parse(opsi)}catch(e){opsi=opsi.split(/\\s*\\|\\s*/)}
+  }
+  if(!Array.isArray(opsi)){
+    opsi=['a','b','c','d','e'].map(k=>q['pilihan_'+k]??q['opsi_'+k]??q[k.toUpperCase()]??'')
+      .filter(v=>String(v??'').trim()!=='');
+  }
+  return {
+    ...q,
+    id:q.id??q.no??q.nomor??(i+1),
+    t:String(q.t??q.pertanyaan_dan_stimulus??q.pertanyaan??q.teks_soal??q.soal??''),
+    o:opsi.map(v=>String(v??'')),
+    bentuk:q.bentuk??q.bentuk_soal??'PG_Sederhana',
+    jenis:q.jenis??q.jenis_soal??'Tunggal',
+    grup:q.grup??q.kode_grup_stimulus??null,
+    bobot:q.bobot??q.bobot_skor??1
+  };
+}
+function normalisasiPaket(p){
+  if(!p||typeof p!=='object')return p;
+  return {...p,soal:Array.isArray(p.soal)?p.soal.map(normalisasiSoal):p.soal};
+}
+let PAKET=normalisasiPaket(ld('ujian:paket'));if(PAKET&&!PAKET.mapelId)PAKET=null;
 let AKTIF=ld('ujian:aktif');
 if((!PAKET||!Array.isArray(PAKET.soal))&&AKTIF&&AKTIF.id){
   PAKET={id:String(AKTIF.id),mapelId:AKTIF.mapelId||AKTIF.id,ujian:AKTIF.ujian||'',kelas:AKTIF.kelas||'',durasiMenit:AKTIF.durasiMenit||0,token:AKTIF.token||'',siswa:{nis:AKTIF.nis,nama:AKTIF.nama||''},soal:[]};
@@ -557,7 +584,8 @@ function mulaiPantauSesi(){
   kirimPresence();
   presenceTimer=setInterval(()=>{if(!S||!PAKET||S.dikirim){clearInterval(presenceTimer);presenceTimer=null;return}if(Date.now()-lastPresence>14000)kirimPresence();cekResetDariAdmin()},10000);
 }
-const paketSiap=()=>!!(PAKET&&Array.isArray(PAKET.soal)&&PAKET.soal.length>0);
+const paketSiap=()=>!!(PAKET&&Array.isArray(PAKET.soal)&&PAKET.soal.length>0&&
+  PAKET.soal.every(q=>q&&String(q.t||'').trim()&&Array.isArray(q.o)&&q.o.length>=2&&q.o.every(v=>String(v||'').trim())));
 const order=()=>shuf(PAKET.soal.map((_,i)=>i),S.nis);
 
 $('#hSiswa').onclick=()=>{route();muatDaftar()};
@@ -597,7 +625,10 @@ $('#mulai').onclick=async()=>{
       const j=await rpc('uo_ambil_soal',{p_mapel_id:Number(mid),p_token:tok,p_nis:nis});
       if(!j||!j.ok){btn.disabled=false;return err((j&&(j.error||j.message))||'Gagal memulihkan soal. Periksa token dan koneksi.');}
       if(!j.konfig||!Array.isArray(j.soal)||!j.soal.length){btn.disabled=false;return err('Server belum mengirim daftar soal. Jangan mulai ulang ujian; hubungi pengawas.');}
-      const p={id:String(j.konfig.id),mapelId:j.konfig.id,ujian:j.konfig.ujian,kelas:j.konfig.kelas,durasiMenit:j.konfig.durasiMenit,token:j.konfig.token,siswa:j.siswa,soal:j.soal};
+      const p=normalisasiPaket({id:String(j.konfig.id),mapelId:j.konfig.id,ujian:j.konfig.ujian,kelas:j.konfig.kelas,durasiMenit:j.konfig.durasiMenit,token:j.konfig.token,siswa:j.siswa,soal:j.soal});
+      if(!p.soal.every(q=>String(q.t||'').trim()&&Array.isArray(q.o)&&q.o.length>=2&&q.o.every(v=>String(v||'').trim()))){
+        btn.disabled=false;return err('Soal diterima dari server, tetapi format teks/pilihannya tidak lengkap. Hubungi admin untuk memeriksa format bank soal.');
+      }
       if(String(p.id)!==mid||!p.siswa||String(p.siswa.nis)!==nis){btn.disabled=false;return err('Data siswa atau mata pelajaran dari server tidak cocok.');}
       if(sesiAktif){
         if(S.mapelId&&String(S.mapelId)!==mid){btn.disabled=false;return err('Sesi ujian tidak cocok dengan mata pelajaran yang dipilih.');}

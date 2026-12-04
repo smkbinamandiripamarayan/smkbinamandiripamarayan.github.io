@@ -1,0 +1,49 @@
+PANDUAN PEMASANGAN TEMPLATE SOAL CBT
+SMK BINA MANDIRI
+
+ISI PERUBAHAN
+- Template soal mengikuti file contoh Soal_Koding_KA_Siap_Upload_CBT.xlsx (12 kolom).
+- Mendukung PG_Sederhana, PG_Kompleks_MCMA, dan PG_Kategori.
+- Tampilan siswa menyesuaikan jenis soal.
+- Penilaian dilakukan di Supabase berdasarkan Kunci_Jawaban dan Bobot_Skor.
+- Folder yang diubah hanya ujian-offline. Folder ujian tidak disertakan dan tidak diubah.
+
+LANGKAH PEMASANGAN
+1. Cadangkan folder ujian-offline yang saat ini dipakai.
+2. Buka Supabase project ujian > SQL Editor > New query.
+3. Buka file MIGRASI-TEMPLATE-SOAL-CBT.sql, salin seluruh isinya ke SQL Editor, lalu klik Run satu kali.
+4. Setelah SQL berhasil, ganti isi folder ujian-offline di GitHub dengan isi folder ujian-offline dari ZIP ini.
+5. Tunggu GitHub Pages selesai memperbarui situs. Buka ulang aplikasi; cache aplikasi telah dinaikkan ke ujian-v15.
+6. Login guru/admin, buka menu Kirim Soal, unduh template-soal.xlsx, isi soal, lalu unggah seperti biasa.
+
+FORMAT KOLOM
+No
+Jenis_Soal
+Bentuk_Soal
+Kode_Grup_Stimulus
+Pertanyaan_dan_Stimulus
+Opsi_A_atau_P1
+Opsi_B_atau_P2
+Opsi_C_atau_P3
+Opsi_D
+Opsi_E
+Kunci_Jawaban
+Bobot_Skor
+
+ATURAN KUNCI JAWABAN
+- PG_Sederhana: satu huruf, contoh B
+- PG_Kompleks_MCMA: beberapa huruf dipisahkan koma, contoh A, C, E
+- PG_Kategori: pasangan pernyataan, contoh P1:Benar, P2:Salah, P3:Benar
+
+ATURAN ISI
+- Jenis_Soal: Tunggal atau Grup.
+- Jika Jenis_Soal = Grup, isi Kode_Grup_Stimulus.
+- PG_Kategori menggunakan kolom opsi A/P1, B/P2, C/P3, dan seterusnya sebagai pernyataan.
+- Opsi/pernyataan harus berurutan tanpa kolom kosong di tengah.
+- Bobot_Skor harus angka lebih dari 0.
+- Untuk PG_Kompleks_MCMA, penilaian penuh diberikan jika seluruh pilihan benar cocok persis.
+- Untuk PG_Kategori, nilai penuh diberikan jika semua pernyataan benar.
+- Nilai akhir menggunakan bobot: jumlah bobot soal benar dibagi jumlah seluruh bobot, dikali 100.
+
+CATATAN PENTING
+Paket ini mengubah format impor, tampilan tiga jenis soal, dan penilaian server. Mekanisme siswa mengambil soal masih mengikuti alur aplikasi yang lama; perubahan ini belum membuat pengambilan soal tanpa internet. Jangan gunakan ZIP eksperimen lain. Pastikan migrasi SQL berhasil sebelum mengunggah soal dengan format baru.

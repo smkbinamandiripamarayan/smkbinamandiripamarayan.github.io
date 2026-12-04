@@ -38,11 +38,17 @@ summary{cursor:pointer;font-weight:600;margin-top:12px}
 .bar{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);padding:calc(10px + env(safe-area-inset-top)) 16px 10px;margin:calc(-1 * env(safe-area-inset-top)) 0 0}
 .bar div{max-width:640px;margin:0 auto;display:flex;justify-content:space-between;align-items:center;gap:12px}
 #timer{font-variant-numeric:tabular-nums;font-weight:700;font-size:1.15rem}#timer.low{color:var(--warn)}
-.q{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;margin:16px 0;font-size:1.05rem}
+.qtype{display:inline-block;margin:8px 0 0;padding:5px 10px;border-radius:999px;background:var(--sel);color:var(--acc);font-size:.82rem;font-weight:700}.q{white-space:pre-line;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;margin:16px 0;font-size:1.05rem}
 .opt{display:flex;gap:12px;align-items:flex-start;width:100%;text-align:left;padding:12px 14px;margin-bottom:10px;border:1.5px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink)}
 .opt b{flex:none;width:28px;height:28px;border-radius:50%;border:1.5px solid var(--line);display:grid;place-items:center;font-size:.9rem}
 .opt[aria-pressed=true]{border-color:var(--acc);background:var(--sel)}
 .opt[aria-pressed=true] b{background:var(--acc);border-color:var(--acc);color:var(--accT)}
+.kat-item{border:1px solid var(--line);border-radius:12px;padding:14px;margin:0 0 12px;background:var(--card)}
+.kat-statement{font-weight:600;margin-bottom:12px;white-space:pre-line}
+.kat-actions{display:flex;gap:10px;flex-wrap:wrap}
+.kat-actions button{flex:1;min-width:110px;padding:10px;border:1.5px solid var(--line);border-radius:9px;background:var(--bg);color:var(--ink);font-weight:700}
+.kat-actions button[aria-pressed=true]{background:var(--sel);border-color:var(--acc);color:var(--acc)}
+
 .nav{display:flex;gap:10px}.nav .btn{margin-top:0}
 #grid{display:none;grid-template-columns:repeat(auto-fill,minmax(44px,1fr));gap:8px;margin-top:14px}#grid.on{display:grid}
 #grid button{padding:10px 0;border:1.5px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink)}
@@ -249,7 +255,7 @@ summary{cursor:pointer;font-weight:600;margin-top:12px}
   <div class="ex">
     <div class="xc">
       <div class="xch"><span id="no"></span><button class="rg" id="ragu" aria-pressed="false">Ragu-ragu</button></div>
-      <div class="xb"><p class="q" id="q"></p><div id="opts"></div></div>
+      <div class="xb"><div class="qtype" id="qtype"></div><p class="q" id="q"></p><div id="opts"></div></div>
       <div class="xn">
         <button class="btn alt" id="prev"><span class="ar">&larr; </span>Sebelumnya</button>
         <button class="btn alt" id="daf">Daftar soal</button>
@@ -357,7 +363,7 @@ summary{cursor:pointer;font-weight:600;margin-top:12px}
             <h2>Unggah soal per mata pelajaran</h2>
             <label for="sm" style="margin-top:0">Mata pelajaran</label><select id="sm"></select>
             <p class="mut" id="sdet" style="margin:6px 0 0"></p>
-            <a class="btn alt" href="template-soal.xlsx" download>Unduh template soal</a>
+            <a class="btn alt" href="template-soal.xlsx" download>Unduh template soal</a>\n            <p class="mut">Template memakai 12 kolom seperti contoh. Mendukung PG Sederhana, PG Kompleks (MCMA), dan PG Kategori (Benar/Salah per pernyataan).</p>
             <label for="fx">Unggah soal yang sudah diisi (.xlsx)</label>
             <input id="fx" type="file" accept=".xlsx,.xls">
             <p class="msg" id="gm" role="status"></p>
@@ -475,28 +481,63 @@ function tick(){
 }
 setInterval(tick,1000);
 
+function sudahDijawab(q){
+  const a=S.jawab[q.id];
+  if(q.bentuk==='PG_Kategori')return !!a&&q.o.every((_,i)=>!!a['P'+(i+1)]);
+  if(q.bentuk==='PG_Kompleks_MCMA')return Array.isArray(a)&&a.length>0;
+  return typeof a==='string'&&a.length>0;
+}
 function render(){
   const N=PAKET.soal.length,od=order(),q=PAKET.soal[od[S.cur]],rg=S.ragu||(S.ragu={});
-  $('#pname').textContent=S.nama+' \u00B7 '+S.nis;
-  $('#pmapel').textContent=PAKET.ujian+(PAKET.kelas?' \u00B7 '+PAKET.kelas:'');
+  $('#pname').textContent=S.nama+' · '+S.nis;
+  $('#pmapel').textContent=PAKET.ujian+(PAKET.kelas?' · '+PAKET.kelas:'');
   $('#no').textContent='Soal '+(S.cur+1)+' dari '+N;
   $('#q').textContent=q.t;
+  const bentuk=q.bentuk||'PG_Sederhana';
+  const label={PG_Sederhana:'Pilihan Ganda',PG_Kompleks_MCMA:'Pilihan Ganda Kompleks · Pilih lebih dari satu',PG_Kategori:'Pilihan Ganda Kategori · Benar/Salah'};
+  $('#qtype').textContent=(label[bentuk]||'Pilihan Ganda')+(q.grup?' · Grup '+q.grup:'');
   const rb=$('#ragu');rb.setAttribute('aria-pressed',!!rg[q.id]);
   const box=$('#opts');box.innerHTML='';
-  shuf(q.o.map((_,i)=>i),S.nis+'#'+q.id).forEach((oi,pos)=>{
-    const Lt=L[oi],b=document.createElement('button');
-    b.className='opt';b.setAttribute('aria-pressed',S.jawab[q.id]===Lt);
-    b.innerHTML='<b></b><span></span>';b.firstChild.textContent=L[pos];b.lastChild.textContent=q.o[oi];
-    b.onclick=()=>{S.jawab[q.id]=Lt;save();render()};
-    box.append(b);
-  });
+  if(bentuk==='PG_Kategori'){
+    const ans=S.jawab[q.id]&&typeof S.jawab[q.id]==='object'?S.jawab[q.id]:{};
+    q.o.forEach((statement,i)=>{
+      const key='P'+(i+1),card=document.createElement('div');card.className='kat-item';
+      const text=document.createElement('div');text.className='kat-statement';text.textContent=key+'. '+statement;card.append(text);
+      const actions=document.createElement('div');actions.className='kat-actions';
+      ['Benar','Salah'].forEach(value=>{
+        const b=document.createElement('button');b.type='button';b.textContent=value;
+        b.setAttribute('aria-pressed',ans[key]===value);
+        b.onclick=()=>{const next={...(S.jawab[q.id]||{})};if(next[key]===value)delete next[key];else next[key]=value;S.jawab[q.id]=next;save();render()};
+        actions.append(b);
+      });
+      card.append(actions);box.append(card);
+    });
+  }else{
+    const ans=bentuk==='PG_Kompleks_MCMA'?(Array.isArray(S.jawab[q.id])?S.jawab[q.id]:[]):S.jawab[q.id];
+    shuf(q.o.map((_,i)=>i),S.nis+'#'+q.id).forEach((oi,pos)=>{
+      const Lt=L[oi],b=document.createElement('button');
+      b.className='opt';
+      b.setAttribute('aria-pressed',bentuk==='PG_Kompleks_MCMA'?ans.includes(Lt):ans===Lt);
+      b.innerHTML='<b></b><span></span>';b.firstChild.textContent=L[pos];b.lastChild.textContent=q.o[oi];
+      b.onclick=()=>{
+        if(bentuk==='PG_Kompleks_MCMA'){
+          const next=ans.slice(),idx=next.indexOf(Lt);
+          if(idx>=0)next.splice(idx,1);else next.push(Lt);
+          S.jawab[q.id]=next.sort((a,b)=>L.indexOf(a)-L.indexOf(b));
+        }else S.jawab[q.id]=Lt;
+        save();render();
+      };
+      box.append(b);
+    });
+  }
   $('#prev').disabled=S.cur===0;
-  const nx=$('#next'),last=S.cur===N-1;nx.innerHTML=last?'Selesai':'Selanjutnya<span class="ar"> \u2192</span>';nx.classList.toggle('fin',last);
+  const nx=$('#next'),last=S.cur===N-1;nx.innerHTML=last?'Selesai':'Selanjutnya<span class="ar"> →</span>';nx.classList.toggle('fin',last);
   const g=$('#grid');g.innerHTML='';
-  od.forEach((si,i)=>{const id=PAKET.soal[si].id,b=document.createElement('button');b.textContent=i+1;
-    b.className=(rg[id]?'r ':S.jawab[id]?'d ':'')+(i===S.cur?'c':'');
+  od.forEach((si,i)=>{const qx=PAKET.soal[si],b=document.createElement('button');b.textContent=i+1;
+    b.className=(rg[qx.id]?'r ':sudahDijawab(qx)?'d ':'')+(i===S.cur?'c':'');
     b.onclick=()=>{S.cur=i;save();$('#xp').classList.remove('on');render();scrollTo(0,0)};g.append(b)});
 }
+
 $('#ragu').onclick=()=>{const id=PAKET.soal[order()[S.cur]].id;S.ragu=S.ragu||{};S.ragu[id]=!S.ragu[id];save();render()};
 let FS=Number(ld('ujian:fs'))||1.05;
 function fontPas(){document.querySelector('#ujian').style.setProperty('--fs',FS+'rem')}
@@ -563,29 +604,53 @@ function route(){
 
 /* ================= GURU ================= */
 let GS=[],GK={},ROWS=[];
-function olah(baris){
-  const err=[];GS=[];GK={};
-  baris.forEach((b,i)=>{
-    const n=i+1,t=String(b.soal||'').trim(),o=b.o.map(x=>String(x==null?'':x).trim());
-    const k=String(b.kunci||'').trim().toUpperCase();
+const HEADER_SOAL=['no','jenis_soal','bentuk_soal','kode_grup_stimulus','pertanyaan_dan_stimulus','opsi_a_atau_p1','opsi_b_atau_p2','opsi_c_atau_p3','opsi_d','opsi_e','kunci_jawaban','bobot_skor'];
+function olahSoalBaris(rows){
+  const errors=[],seen=new Set(),items=[];
+  rows.forEach((r,idx)=>{
+    const n=Number(r.no),t=String(r.t||'').trim();
+    if(!t)return;
+    if(!Number.isInteger(n)||n<1){errors.push('Baris Excel '+(idx+2)+': No harus berupa bilangan bulat positif.');return}
+    if(seen.has(n)){errors.push('Nomor soal '+n+' muncul lebih dari sekali.');return}seen.add(n);
+    const jenis=String(r.jenis||'').trim(),bentuk=String(r.bentuk||'').trim();
+    const grup=String(r.grup||'').trim()||null;
+    const o=(r.o||[]).map(x=>String(x==null?'':x).trim());
     while(o.length&&!o[o.length-1])o.pop();
-    if(!t)return err.push('Soal '+n+': teks soal kosong.');
-    if(o.length<2)return err.push('Soal '+n+': minimal ada 2 pilihan.');
-    if(o.some(x=>!x))return err.push('Soal '+n+': ada pilihan kosong di tengah (isi berurutan).');
-    if(!k||L.indexOf(k)<0||L.indexOf(k)>=o.length)return err.push('Soal '+n+': kunci "'+k+'" tidak cocok dengan pilihan yang ada.');
-    GS.push({id:n,t,o});GK[n]=k;
+    const bobot=Number(r.bobot||1);
+    if(!['Tunggal','Grup'].includes(jenis))errors.push('Soal '+n+': Jenis_Soal harus Tunggal atau Grup.');
+    if(!['PG_Sederhana','PG_Kompleks_MCMA','PG_Kategori'].includes(bentuk)){errors.push('Soal '+n+': Bentuk_Soal tidak dikenal.');return}
+    if(!t)errors.push('Soal '+n+': Pertanyaan_dan_Stimulus kosong.');
+    if(!Number.isFinite(bobot)||bobot<=0)errors.push('Soal '+n+': Bobot_Skor harus lebih dari 0.');
+    if(o.length<2||o.some(x=>!x))errors.push('Soal '+n+': opsi/pernyataan harus diisi berurutan tanpa kolom kosong.');
+    let kunci=String(r.kunci||'').trim();
+    if(bentuk==='PG_Sederhana'){
+      kunci=kunci.toUpperCase();
+      if(!/^[A-E]$/.test(kunci)||L.indexOf(kunci)<0||L.indexOf(kunci)>=o.length)errors.push('Soal '+n+': Kunci_Jawaban PG_Sederhana harus satu huruf A-E yang memiliki opsi.');
+    }else if(bentuk==='PG_Kompleks_MCMA'){
+      const keys=kunci.toUpperCase().split(',').map(x=>x.trim()).filter(Boolean);
+      if(keys.length<2||new Set(keys).size!==keys.length||keys.some(x=>! /^[A-E]$/.test(x)||L.indexOf(x)>=o.length))errors.push('Soal '+n+': Kunci_Jawaban MCMA harus berisi minimal dua huruf opsi, contoh A, C, E.');
+      kunci=keys.join(', ');
+    }else{
+      const pairs=kunci.split(',').map(x=>x.trim()).filter(Boolean).map(x=>x.match(/^(P\d+)\s*:\s*(Benar|Salah)$/i));
+      const valid=pairs.length===o.length&&pairs.every(Boolean)&&new Set(pairs.map(x=>x[1].toUpperCase())).size===o.length&&pairs.every(x=>Number(x[1].slice(1))>=1&&Number(x[1].slice(1))<=o.length);
+      if(!valid)errors.push('Soal '+n+': Kunci_Jawaban kategori harus lengkap, contoh P1:Benar, P2:Salah, P3:Benar.');
+      kunci=pairs.filter(Boolean).map(x=>x[1].toUpperCase()+':'+x[2][0].toUpperCase()+x[2].slice(1).toLowerCase()).join(', ');
+    }
+    if(jenis==='Grup'&&!grup)errors.push('Soal '+n+': isi Kode_Grup_Stimulus untuk soal jenis Grup.');
+    items.push({id:n,t,o,jenis,bentuk,grup,kunci,bobot});
   });
+  GS=items.sort((a,b)=>a.id-b.id);GK={};GS.forEach(x=>GK[x.id]=x.kunci);
   const box=$('#cek'),m=$('#gm');box.innerHTML='';
-  if(err.length){
-    m.className='msg bad';m.textContent=err.length+' masalah ditemukan. Perbaiki file lalu unggah ulang.';GS=[];
-    const ul=document.createElement('ul');err.slice(0,15).forEach(e=>{const li=document.createElement('li');li.textContent=e;ul.append(li)});box.append(ul);
+  if(errors.length){
+    m.className='msg bad';m.textContent=errors.length+' masalah ditemukan. Perbaiki file lalu unggah ulang.';GS=[];
+    const ul=document.createElement('ul');errors.slice(0,20).forEach(e=>{const li=document.createElement('li');li.textContent=e;ul.append(li)});box.append(ul);
   }else if(!GS.length){m.className='msg bad';m.textContent='Tidak ada soal yang terbaca.'}
   else{
-    m.className='msg ok';const d={};Object.values(GK).forEach(k=>d[k]=(d[k]||0)+1);
-    m.textContent=GS.length+' soal siap. Sebaran kunci: '+Object.keys(d).sort().map(k=>k+'='+d[k]).join(', ')+'.';
+    const counts={};GS.forEach(x=>counts[x.bentuk]=(counts[x.bentuk]||0)+1);
+    m.className='msg ok';m.textContent=GS.length+' soal siap: '+Object.entries(counts).map(([k,v])=>k.replaceAll('_',' ')+' '+v).join(', ')+'.';
     const tw=document.createElement('div'),tb=document.createElement('table');tw.className='tw';
-    tb.innerHTML='<tr><th>No</th><th>Soal</th><th>Kunci</th></tr>';
-    GS.slice(0,3).forEach(s=>{const r=tb.insertRow();[s.id,s.t,GK[s.id]].forEach(v=>{r.insertCell().textContent=v})});
+    tb.innerHTML='<tr><th>No</th><th>Bentuk</th><th>Soal</th><th>Bobot</th></tr>';
+    GS.slice(0,5).forEach(s=>{const r=tb.insertRow();[s.id,s.bentuk,s.t,s.bobot].forEach(v=>{r.insertCell().textContent=v})});
     tw.append(tb);box.append(tw);
   }
   $('#buat').disabled=!GS.length;
@@ -593,14 +658,21 @@ function olah(baris){
 $('#fx').onchange=async e=>{
   const f=e.target.files[0];if(!f)return;
   try{
-    if(typeof XLSX==='undefined')throw new Error('pembaca Excel belum termuat. Buka halaman ini sekali dengan internet.');
-    const wb=XLSX.read(await f.arrayBuffer(),{type:'array'}),ws=wb.Sheets['Soal']||wb.Sheets[wb.SheetNames[0]];
-    const rows=XLSX.utils.sheet_to_json(ws,{header:1,defval:''}),h=rows[0].map(x=>String(x).trim().toLowerCase()),ix=n=>h.indexOf(n);
-    if(ix('soal')<0||ix('a')<0||ix('b')<0||ix('kunci')<0)throw new Error('judul kolom tidak cocok. Gunakan template yang disediakan.');
-    olah(rows.slice(1).filter(r=>String(r[ix('soal')]).trim()!=='').map(r=>({soal:r[ix('soal')],o:[...L].map(c=>ix(c.toLowerCase())<0?'':r[ix(c.toLowerCase())]),kunci:r[ix('kunci')]})));
-  }catch(x){$('#gm').className='msg bad';$('#gm').textContent='File tidak bisa dibaca: '+x.message}
+    if(typeof XLSX==='undefined')throw new Error('Pembaca Excel belum termuat. Buka halaman ini saat online lalu coba lagi.');
+    const wb=XLSX.read(await f.arrayBuffer(),{type:'array'}),ws=wb.Sheets['Format_Impor_CBT']||wb.Sheets['Soal']||wb.Sheets[wb.SheetNames[0]];
+    const rows=XLSX.utils.sheet_to_json(ws,{header:1,defval:''});
+    if(!rows.length)throw new Error('Sheet kosong.');
+    const h=rows[0].map(x=>String(x).trim().toLowerCase()),ix=n=>h.indexOf(n);
+    const missing=HEADER_SOAL.filter(x=>ix(x)<0);
+    if(missing.length)throw new Error('Header belum sesuai template. Kolom yang belum ada: '+missing.join(', '));
+    const parsed=rows.slice(1).filter(r=>r.some(v=>String(v==null?'':v).trim()!=='')).map(r=>({
+      no:r[ix('no')],jenis:r[ix('jenis_soal')],bentuk:r[ix('bentuk_soal')],grup:r[ix('kode_grup_stimulus')],
+      t:r[ix('pertanyaan_dan_stimulus')],o:['opsi_a_atau_p1','opsi_b_atau_p2','opsi_c_atau_p3','opsi_d','opsi_e'].map(k=>r[ix(k)]),
+      kunci:r[ix('kunci_jawaban')],bobot:r[ix('bobot_skor')]
+    }));
+    olahSoalBaris(parsed);
+  }catch(x){GS=[];$('#buat').disabled=true;$('#gm').className='msg bad';$('#gm').textContent='File tidak bisa dibaca: '+x.message}
 };
-
 
 const api=async(f,b)=>{try{return await rpc(f,b)}catch(e){return{ok:false,error:'Gagal terhubung ke server. Periksa internet dan config.js.'}}};
 const pesanErr=j=>j.error||j.message||'Terjadi kesalahan.';
@@ -718,7 +790,7 @@ $('#buat').onclick=async()=>{
   if(!id)return bad('Pilih mata pelajaran dulu.');
   if(mp.hasil>0&&!confirm('Mata pelajaran ini sudah punya '+mp.hasil+' hasil siswa. Mengganti soal bisa membuat nilai lama tidak cocok. Lanjutkan?'))return;
   msg('#gm','Mengirim...');$('#buat').disabled=true;
-  const j=await api('uo_simpan_soal',{p_password:PW,p_mapel_id:id,p_soal:GS.map(x=>({id:x.id,t:x.t,o:x.o,kunci:GK[x.id]}))});
+  const j=await api('uo_simpan_soal',{p_password:PW,p_mapel_id:id,p_soal:GS.map(x=>({id:x.id,t:x.t,o:x.o,kunci:x.kunci,jenis_soal:x.jenis,bentuk_soal:x.bentuk,kode_grup_stimulus:x.grup,bobot_skor:x.bobot}))});
   if(j.ok){msg('#gm',j.jumlah+' soal tersimpan untuk "'+mp.nama+'". Siswa memilih mata pelajaran ini lalu memasukkan token '+mp.token+'.',1);muatMapel()}
   else bad(pesanErr(j));
   $('#buat').disabled=!GS.length;

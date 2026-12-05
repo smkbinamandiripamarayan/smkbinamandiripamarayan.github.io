@@ -274,6 +274,37 @@ summary{cursor:pointer;font-weight:600;margin-top:12px}
 .unduh .btn{margin:0 0 8px}
 .unduh p{margin:0;font-size:.88rem;color:var(--mut);white-space:pre-line}
 .unduh p.ok{color:var(--ok)}
+
+/* dialog modern pengganti alert/confirm */
+.dlg-ov,.dlg-ov *{box-sizing:border-box}
+.dlg-ov{position:fixed;inset:0;z-index:99999;display:flex;align-items:center;justify-content:center;padding:20px;background:rgba(15,23,42,.55);-webkit-backdrop-filter:blur(5px);backdrop-filter:blur(5px);animation:dlgFade .18s ease}
+.dlg-ov.out{opacity:0;transition:opacity .16s ease}
+.dlg-ov.out .dlg-box{transform:translateY(10px) scale(.97);transition:transform .16s ease}
+.dlg-box{width:100%;max-width:400px;max-height:88vh;overflow:auto;background:var(--card);color:var(--ink);border-radius:26px;padding:28px 22px 20px;text-align:center;box-shadow:0 24px 60px rgba(0,0,0,.35);animation:dlgPop .26s cubic-bezier(.2,.9,.3,1.15)}
+.dlg-info,.dlg-ask{--dc:#1D4ED8;--dc-bg:#DBEAFE}
+.dlg-warn{--dc:#B45309;--dc-bg:#FEF3C7}
+.dlg-danger{--dc:#B91C1C;--dc-bg:#FEE2E2}
+.dlg-ic{width:64px;height:64px;margin:0 auto 14px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:var(--dc-bg);color:var(--dc)}
+.dlg-ic svg{width:32px;height:32px}
+.dlg-t{margin:0 0 8px;font-size:1.22rem;font-weight:800;line-height:1.25;color:var(--ink)}
+.dlg-m{margin:0;font-size:.98rem;line-height:1.55;color:var(--mut);white-space:pre-line;overflow-wrap:anywhere}
+.dlg-chips{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:16px 0 2px;max-height:136px;overflow:auto;padding:2px}
+.dlg-chip{min-width:46px;height:46px;padding:0 12px;border-radius:13px;border:2px solid var(--dc);background:var(--dc-bg);color:var(--dc);font:inherit;font-weight:800;font-size:1rem;cursor:pointer}
+.dlg-btns{display:flex;gap:10px;margin-top:22px}
+.dlg-btn{flex:1;min-height:52px;padding:0 14px;border-radius:15px;border:2px solid var(--line);background:transparent;color:var(--ink);font:inherit;font-weight:700;font-size:1rem;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.dlg-btn.p{background:var(--acc);border-color:var(--acc);color:var(--accT)}
+.dlg-danger .dlg-btn.p{background:#DC2626;border-color:#DC2626;color:#fff}
+.dlg-btn:active,.dlg-chip:active{transform:scale(.97)}
+.dlg-btn:focus-visible,.dlg-chip:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+@keyframes dlgFade{from{opacity:0}to{opacity:1}}
+@keyframes dlgPop{from{opacity:0;transform:translateY(18px) scale(.95)}to{opacity:1;transform:none}}
+@media(prefers-color-scheme:dark){
+ .dlg-info,.dlg-ask{--dc:#8DB4FF;--dc-bg:rgba(110,160,255,.16)}
+ .dlg-warn{--dc:#FBBF24;--dc-bg:rgba(251,191,36,.16)}
+ .dlg-danger{--dc:#FCA5A5;--dc-bg:rgba(248,113,113,.16)}
+}
+@media(max-width:520px){.dlg-ov{align-items:flex-end;padding:12px}}
+@media(prefers-reduced-motion:reduce){.dlg-ov,.dlg-box{animation:none}}
 </style>
 </head>
 <body>
@@ -599,6 +630,73 @@ summary{cursor:pointer;font-weight:600;margin-top:12px}
 <script src="config.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 <script>
+/* ===== Dialog modern (pengganti alert & confirm bawaan browser) ===== */
+const DLG_SVG={
+ info:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v5"/><path d="M12 7.8h.01"/></svg>',
+ ask:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.6 2.2c-.7.4-1.1.9-1.1 1.8"/><path d="M12 16.8h.01"/></svg>',
+ warn:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.3 3.9 2.4 17.6A2 2 0 0 0 4.1 20.6h15.8a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9.5v4.2"/><path d="M12 17h.01"/></svg>',
+ danger:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 6.5h17"/><path d="M9 6.5V4.5h6v2"/><path d="M6.5 6.5l.9 13a1.5 1.5 0 0 0 1.5 1.4h6.2a1.5 1.5 0 0 0 1.5-1.4l.9-13"/><path d="M10 11v5.5M14 11v5.5"/></svg>'
+};
+let _dlgAktif=0;
+function uiDialog(o){
+  return new Promise(res=>{
+    const ov=document.createElement('div');ov.className='dlg-ov';
+    const bx=document.createElement('div');bx.className='dlg-box dlg-'+o.ikon;
+    bx.setAttribute('role',o.konfirmasi?'alertdialog':'dialog');bx.setAttribute('aria-modal','true');
+    const ic=document.createElement('div');ic.className='dlg-ic';ic.innerHTML=DLG_SVG[o.ikon]||DLG_SVG.info;
+    const t=document.createElement('h2');t.className='dlg-t';t.textContent=o.judul;t.id='dlgT'+Date.now();
+    const m=document.createElement('p');m.className='dlg-m';m.textContent=o.pesan;
+    bx.setAttribute('aria-labelledby',t.id);
+    bx.append(ic,t,m);
+    const lama=document.activeElement;
+    let selesai=false;
+    const tutup=(v,after)=>{
+      if(selesai)return;selesai=true;
+      document.removeEventListener('keydown',kb,true);
+      ov.classList.add('out');
+      setTimeout(()=>{ov.remove();if(--_dlgAktif<=0){_dlgAktif=0;document.body.style.overflow=''}
+        try{lama&&lama.focus&&lama.focus()}catch(e){}},170);
+      res(v);if(after)after();
+    };
+    if(Array.isArray(o.chips)&&o.chips.length){
+      const w=document.createElement('div');w.className='dlg-chips';
+      o.chips.forEach(n=>{const c=document.createElement('button');c.type='button';c.className='dlg-chip';c.textContent=n;
+        c.setAttribute('aria-label','Ke soal nomor '+n);
+        c.onclick=()=>tutup(true,()=>o.pilih&&o.pilih(n));w.append(c)});
+      bx.append(w);
+    }
+    const bt=document.createElement('div');bt.className='dlg-btns';
+    let utama;
+    if(o.konfirmasi){
+      const b=document.createElement('button');b.type='button';b.className='dlg-btn';b.textContent=o.tidak;b.onclick=()=>tutup(false);
+      bt.append(b);
+    }
+    utama=document.createElement('button');utama.type='button';utama.className='dlg-btn p';utama.textContent=o.ya;
+    utama.onclick=()=>tutup(true);bt.append(utama);bx.append(bt);
+    function kb(e){
+      if(e.key==='Escape'){e.preventDefault();e.stopPropagation();tutup(o.konfirmasi?false:true)}
+      else if(e.key==='Tab'){const f=[...bx.querySelectorAll('button')];if(!f.length)return;
+        const i=f.indexOf(document.activeElement);e.preventDefault();
+        f[(i+(e.shiftKey?-1:1)+f.length)%f.length].focus()}
+    }
+    ov.addEventListener('mousedown',e=>{if(e.target===ov)tutup(o.konfirmasi?false:true)});
+    document.addEventListener('keydown',kb,true);
+    ov.append(bx);document.body.append(ov);_dlgAktif++;document.body.style.overflow='hidden';
+    setTimeout(()=>utama.focus(),30);
+  });
+}
+function uiAlert(pesan,o){
+  o=o||{};
+  return uiDialog({pesan:String(pesan),judul:o.judul||'Pemberitahuan',ikon:o.ikon||'info',ya:o.tombol||'Mengerti',chips:o.chips,pilih:o.pilih,konfirmasi:false});
+}
+function uiConfirm(pesan,o){
+  o=o||{};pesan=String(pesan);
+  const bahaya=o.ikon?o.ikon==='danger':/hapus|reset|tidak bisa dibatalkan|tidak dapat dihapus/i.test(pesan);
+  return uiDialog({pesan,judul:o.judul||(bahaya?'Yakin ingin melanjutkan?':'Konfirmasi'),ikon:o.ikon||(bahaya?'danger':'ask'),
+    ya:o.ya||(bahaya?'Ya, lanjutkan':'Lanjutkan'),tidak:o.tidak||'Batal',konfirmasi:true});
+}
+/* ===== akhir dialog ===== */
+
 const $=s=>document.querySelector(s),L='ABCDE';
 const ld=k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}};
 const sv=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
@@ -868,7 +966,7 @@ $('#mulai').onclick=async()=>{
   err('');route();
 };
 $('#ulang').onclick=()=>{
-  if(S&&!S.dikirim)return alert('Selesaikan ujian dan kirim jawaban dulu.');
+  if(S&&!S.dikirim)return uiAlert('Selesaikan ujian dan kirim jawaban dulu.',{judul:'Belum bisa keluar',ikon:'warn'});
   try{localStorage.removeItem('ujian:paket');localStorage.removeItem('ujian:aktif')}catch(e){}PAKET=null;S=null;route();
 };
 
@@ -980,17 +1078,19 @@ $('#fminus').onclick=()=>{FS=Math.max(.9,Math.round((FS-.1)*100)/100);sv('ujian:
 $('#fplus').onclick=()=>{FS=Math.min(1.7,Math.round((FS+.1)*100)/100);sv('ujian:fs',FS);fontPas()};
 fontPas();
 $('#prev').onclick=()=>{S.cur--;save();render();scrollTo(0,0)};
-$('#next').onclick=()=>{
+$('#next').onclick=async()=>{
   if(S.cur<PAKET.soal.length-1){S.cur++;save();render();scrollTo(0,0);return}
   // Semua soal wajib dijawab dulu sebelum ujian boleh diselesaikan.
   const od=order(),kosong=[];
   od.forEach((si,i)=>{if(!sudahDijawab(PAKET.soal[si]))kosong.push(i+1)});
   if(kosong.length){
-    alert('Belum bisa menyelesaikan ujian!\n\nMasih ada '+kosong.length+' soal yang belum dijawab:\nNo. '+kosong.join(', ')+'\n\nJawab semua soal terlebih dahulu.');
+    uiAlert('Masih ada '+kosong.length+' soal yang belum dijawab. Jawab semua soal terlebih dahulu sebelum menyelesaikan ujian.',
+      {judul:'Belum bisa diselesaikan',ikon:'warn',tombol:'Ke soal no. '+kosong[0],chips:kosong,pilih:n=>{S.cur=n-1;save();render();scrollTo(0,0)}});
     S.cur=kosong[0]-1;save();render();scrollTo(0,0);return;
   }
   const r=Object.values(S.ragu||{}).filter(Boolean).length;
-  if(confirm(r?'Masih ada '+r+' soal ditandai ragu-ragu. Selesaikan ujian?':'Selesaikan ujian dan kunci jawaban?'))finish();
+  if(await uiConfirm(r?'Masih ada '+r+' soal yang kamu tandai ragu-ragu. Tetap selesaikan ujian sekarang?':'Jawaban akan dikunci dan dikirim. Setelah ini kamu tidak bisa mengubah jawaban lagi.',
+    {judul:'Selesaikan ujian?',ikon:'ask',ya:'Ya, selesaikan',tidak:'Periksa lagi'}))finish();
 };
 $('#daf').onclick=()=>$('#xp').classList.toggle('on');
 
@@ -1184,10 +1284,10 @@ async function muatPesertaAktif(){
     [(Number(r.jumlah_dijawab)||0)+' dijawab · soal '+(Number(r.soal_terakhir)||1),r.waktu_akhir?new Date(r.waktu_akhir).toLocaleTimeString('id-ID'):'-'].forEach(v=>tr.insertCell().textContent=v);
     const td=tr.insertCell(),b=document.createElement('button');b.className='btn alt';b.textContent='Reset peserta';b.title='Akhiri sesi peserta dan kembalikan ke halaman login';
     b.onclick=async()=>{
-      if(!confirm('Reset sesi '+r.nama+' ('+r.nis+') pada '+r.mapel+'? Siswa akan diarahkan kembali ke halaman login saat HP terhubung. Data nilai yang sudah tersimpan tidak dihapus.'))return;
+      if(!await uiConfirm('Reset sesi '+r.nama+' ('+r.nis+') pada '+r.mapel+'? Siswa akan diarahkan kembali ke halaman login saat HP terhubung. Data nilai yang sudah tersimpan tidak dihapus.'))return;
       b.disabled=true;b.textContent='Memproses...';
       const z=await api('uo_admin_reset_peserta_aktif',{p_password:PW,p_mapel_id:Number(r.mapel_id),p_nis:r.nis});
-      if(!z.ok){alert(pesanErr(z));b.disabled=false;b.textContent='Reset peserta';return}
+      if(!z.ok){uiAlert(pesanErr(z));b.disabled=false;b.textContent='Reset peserta';return}
       tr.remove();await muatPesertaAktif();
       info.textContent='Reset '+r.nama+' berhasil. '+info.textContent;
     };
@@ -1266,7 +1366,7 @@ async function muatMapel(){
     u.className=h.className='btn alt';u.style.margin='0 0 6px';h.style.margin='0';u.textContent='Ubah';h.textContent='Hapus';
     u.onclick=()=>{EDIT=m.id;$('#mn').value=m.nama;$('#mk').value=m.kelas;$('#md').value=m.durasi;$('#mt').value=m.token;$('#ma').checked=m.aktif;const x=JADWAL[String(m.id)]||{};$('#mjt').value=x.tanggal||'';$('#mjm').value=x.jam_mulai||'';$('#mjs').value=x.jam_selesai||'';$('#mbatal').style.display='block';msg('#mm','Mengubah "'+m.nama+'". Tekan Simpan setelah selesai.');scrollTo(0,0)};
     h.onclick=async()=>{
-      if(!confirm('Hapus "'+m.nama+'" beserta '+m.soal+' soal dan '+m.hasil+' hasil siswa? Tidak bisa dibatalkan.'))return;
+      if(!await uiConfirm('Hapus "'+m.nama+'" beserta '+m.soal+' soal dan '+m.hasil+' hasil siswa? Tidak bisa dibatalkan.'))return;
       const j=await api('uo_admin_hapus_mapel',{p_password:PW,p_id:m.id});
       if(j.ok){msg('#mm','Mata pelajaran dihapus.',1);muatMapel()}else msg('#mm',pesanErr(j),0);
     };
@@ -1354,7 +1454,7 @@ function cetakHTML(judul,body,css){
   fr=document.createElement('iframe');fr.id='frCetak';fr.style.cssText='position:fixed;right:0;bottom:0;width:0;height:0;border:0';
   document.body.append(fr);
   const d=fr.contentWindow.document;d.open();d.write(doc);d.close();
-  const imgs=[...d.images],siap=()=>{try{fr.contentWindow.focus();fr.contentWindow.print()}catch(e){alert('Browser tidak bisa mencetak. Coba buka halaman admin di Chrome.')}};
+  const imgs=[...d.images],siap=()=>{try{fr.contentWindow.focus();fr.contentWindow.print()}catch(e){uiAlert('Browser tidak bisa mencetak. Coba buka halaman admin di Chrome.')}};
   Promise.all(imgs.map(im=>im.complete?1:new Promise(r=>{im.onload=im.onerror=r}))).then(()=>setTimeout(siap,200));
 }
 /* ================= FOTO SISWA ================= */
@@ -1425,7 +1525,7 @@ function tampilFoto(){
       catch(e){msg('#fm','Foto '+st.nama+' gagal diproses: '+e.message,0)}
       tampilFoto();
     };
-    hapus.onclick=async()=>{if(!FOTO[nis])return;if(!confirm('Hapus foto '+st.nama+'?'))return;const z=await api('uo_admin_hapus_foto',{p_password:PW,p_nis:nis});if(z.ok){delete FOTO[nis];msg('#fm','Foto dihapus.',1);tampilFoto()}else msg('#fm',pesanErr(z),0)};
+    hapus.onclick=async()=>{if(!FOTO[nis])return;if(!await uiConfirm('Hapus foto '+st.nama+'?'))return;const z=await api('uo_admin_hapus_foto',{p_password:PW,p_nis:nis});if(z.ok){delete FOTO[nis];msg('#fm','Foto dihapus.',1);tampilFoto()}else msg('#fm',pesanErr(z),0)};
     c.append(inp,pilih,hapus);
   });
   tw.append(tb);
@@ -1615,7 +1715,7 @@ async function muatSiswa(){
     const c=r.insertCell(),e=document.createElement('button'),d=document.createElement('button');
     e.className=d.className='btn alt';e.textContent='Ubah';d.textContent='Hapus';
     e.onclick=()=>{SISWA_EDIT=st.nis;$('#seold').value=st.nis;$('#senis').value=st.nis;$('#senama').value=st.nama;$('#sekelas').value=st.kelas||'';$('#sedit').style.display='block';$('#sedit').scrollIntoView({behavior:'smooth',block:'center'})};
-    d.onclick=async()=>{if(!confirm('Hapus data siswa '+st.nama+' ('+st.nis+')? Jika siswa sudah memiliki hasil ujian, data tidak dapat dihapus agar riwayat nilai tetap aman.'))return;const z=await api('uo_admin_hapus_siswa',{p_password:PW,p_nis:st.nis});if(z.ok){msg('#sm2','Data siswa dihapus.',1);await muatSiswa()}else msg('#sm2',pesanErr(z),0)};
+    d.onclick=async()=>{if(!await uiConfirm('Hapus data siswa '+st.nama+' ('+st.nis+')? Jika siswa sudah memiliki hasil ujian, data tidak dapat dihapus agar riwayat nilai tetap aman.'))return;const z=await api('uo_admin_hapus_siswa',{p_password:PW,p_nis:st.nis});if(z.ok){msg('#sm2','Data siswa dihapus.',1);await muatSiswa()}else msg('#sm2',pesanErr(z),0)};
     c.append(e,d);
   });
   tw.append(tb);
@@ -1643,7 +1743,7 @@ $('#fs').onchange=async e=>{
   }catch(x){msg('#sm2','File tidak bisa dibaca: '+x.message,0)}
 };
 $('#skirim').onclick=async()=>{
-  if($('#sganti').checked&&!confirm('Seluruh daftar siswa lama akan dihapus dan diganti. Lanjutkan?'))return;
+  if($('#sganti').checked&&!await uiConfirm('Seluruh daftar siswa lama akan dihapus dan diganti. Lanjutkan?'))return;
   msg('#sm2','Mengirim...');$('#skirim').disabled=true;
   const j=await api('uo_admin_simpan_siswa',{p_password:PW,p_siswa:SISWA,p_ganti:$('#sganti').checked});
   if(j.ok){msg('#sm2','Tersimpan. Total siswa terdaftar: '+j.total+'.',1);await muatSiswa()}else{msg('#sm2',pesanErr(j),0);$('#skirim').disabled=false}
@@ -1652,7 +1752,7 @@ $('#skirim').onclick=async()=>{
 $('#buat').onclick=async()=>{
   const id=Number($('#sm').value),mp=MP.find(x=>x.id===id),bad=t=>msg('#gm',t,0);
   if(!id)return bad('Pilih mata pelajaran dulu.');
-  if(mp.hasil>0&&!confirm('Mata pelajaran ini sudah punya '+mp.hasil+' hasil siswa. Mengganti soal bisa membuat nilai lama tidak cocok. Lanjutkan?'))return;
+  if(mp.hasil>0&&!await uiConfirm('Mata pelajaran ini sudah punya '+mp.hasil+' hasil siswa. Mengganti soal bisa membuat nilai lama tidak cocok. Lanjutkan?'))return;
   msg('#gm','Mengirim...');$('#buat').disabled=true;
   const j=await api('uo_simpan_soal_akun',{p_username:PERAN==='admin'?'':USER,p_password:PW,p_mapel_id:id,p_soal:GS.map(x=>({id:x.id,t:x.t,o:x.o,kunci:x.kunci,jenis_soal:x.jenis,bentuk_soal:x.bentuk,kode_grup_stimulus:x.grup,bobot_skor:x.bobot}))});
   if(j.ok){msg('#gm',j.jumlah+' soal berhasil disimpan untuk "'+mp.nama+'".',1);await muatMapel();$('#sm').value=String(id);detailSoal()}
@@ -1671,7 +1771,7 @@ async function muatAkunGuru(){
   const tw=$('#aglist');tw.innerHTML='';const rows=j.akun||[];
   if(!rows.length){tw.textContent='Belum ada akun guru.';return}
   const tb=document.createElement('table');tb.innerHTML='<tr><th>Nama guru</th><th>Username</th><th>Mata pelajaran</th><th>Aksi</th></tr>';
-  rows.forEach(a=>{const r=tb.insertRow();[a.nama,a.username,(a.mapel||[]).join(', ')].forEach(v=>r.insertCell().textContent=v||'');const c=r.insertCell(),e=document.createElement('button'),d=document.createElement('button');e.className=d.className='btn alt';e.textContent='Ubah';d.textContent='Hapus';e.onclick=()=>{AGEDIT=a.id;$('#agnama').value=a.nama;$('#aguser').value=a.username;$('#agpass').value='';Array.from(sel.options).forEach(o=>o.selected=(a.mapel_ids||[]).map(String).includes(o.value));$('#agbatal').style.display='inline-block';msg('#agm','Mengubah akun '+a.username+'. Kosongkan password jika tidak ingin menggantinya.',1);scrollTo(0,0)};d.onclick=async()=>{if(!confirm('Hapus akun guru '+a.username+'?'))return;const z=await api('uo_admin_hapus_akun_guru',{p_password:PW,p_id:a.id});if(z.ok){msg('#agm','Akun guru dihapus.',1);await muatAkunGuru()}else msg('#agm',pesanErr(z),0)};c.append(e,d)});
+  rows.forEach(a=>{const r=tb.insertRow();[a.nama,a.username,(a.mapel||[]).join(', ')].forEach(v=>r.insertCell().textContent=v||'');const c=r.insertCell(),e=document.createElement('button'),d=document.createElement('button');e.className=d.className='btn alt';e.textContent='Ubah';d.textContent='Hapus';e.onclick=()=>{AGEDIT=a.id;$('#agnama').value=a.nama;$('#aguser').value=a.username;$('#agpass').value='';Array.from(sel.options).forEach(o=>o.selected=(a.mapel_ids||[]).map(String).includes(o.value));$('#agbatal').style.display='inline-block';msg('#agm','Mengubah akun '+a.username+'. Kosongkan password jika tidak ingin menggantinya.',1);scrollTo(0,0)};d.onclick=async()=>{if(!await uiConfirm('Hapus akun guru '+a.username+'?'))return;const z=await api('uo_admin_hapus_akun_guru',{p_password:PW,p_id:a.id});if(z.ok){msg('#agm','Akun guru dihapus.',1);await muatAkunGuru()}else msg('#agm',pesanErr(z),0)};c.append(e,d)});
   tw.append(tb);
 }
 $('#agbatal').onclick=()=>{resetAkunGuru();msg('#agm','')};
@@ -1690,7 +1790,7 @@ $('#agsimpan').onclick=async()=>{
 
 let RUJ='rekap',RID=[];
 async function resetSiswa(mid,r){
-  if(!confirm('Reset '+r.Nama+' ('+r.NIS+') untuk '+r.Mapel+'?\n\nNilai '+r.Nilai+' dihapus dari server dan siswa bisa mengerjakan ulang. Tidak bisa dibatalkan.'))return;
+  if(!await uiConfirm('Reset '+r.Nama+' ('+r.NIS+') untuk '+r.Mapel+'?\n\nNilai '+r.Nilai+' dihapus dari server dan siswa bisa mengerjakan ulang. Tidak bisa dibatalkan.'))return;
   msg('#rm','Mereset...');
   const j=await api('uo_admin_reset_hasil',{p_password:PW,p_mapel_id:mid,p_nis:r.NIS});
   if(!j.ok)return msg('#rm',pesanErr(j),0);
@@ -1718,7 +1818,7 @@ $('#muat').onclick=async()=>{
   $('#xl').disabled=!ROWS.length;
 };
 $('#xl').onclick=()=>{
-  if(typeof XLSX==='undefined'){alert('Pembaca Excel belum termuat. Buka halaman ini sekali dengan internet.');return}
+  if(typeof XLSX==='undefined'){uiAlert('Pembaca Excel belum termuat. Buka halaman ini sekali dengan internet.');return}
   const wb=XLSX.utils.book_new();
   XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(ROWS),'Rekap');
   XLSX.writeFile(wb,'rekap-'+slug(RUJ)+'.xlsx');

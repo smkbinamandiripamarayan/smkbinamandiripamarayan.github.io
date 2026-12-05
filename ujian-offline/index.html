@@ -404,6 +404,7 @@ summary{cursor:pointer;font-weight:600;margin-top:12px}
         <button data-pg="akun" data-peran="admin"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><path d="M16 11l2 2 4-4"/></svg>Akun guru</button>
         <button data-pg="soal"><svg viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="M12 17v-6"/><path d="M9.5 13.5L12 11l2.5 2.5"/></svg>Kirim soal</button>
         <button data-pg="rekap"><svg viewBox="0 0 24 24"><path d="M4 20V10"/><path d="M10 20V4"/><path d="M16 20v-7"/><path d="M22 20H2"/></svg>Rekap hasil</button>
+        <button data-pg="cetak" data-peran="admin"><svg viewBox="0 0 24 24"><path d="M6 9V3h12v6"/><rect x="3" y="9" width="18" height="8" rx="2"/><path d="M6 14h12v7H6z"/></svg>Cetak</button>
         <button data-pg="pw" data-peran="admin"><svg viewBox="0 0 24 24"><circle cx="8" cy="15" r="4"/><path d="M11 12l9-9"/><path d="M16 7l3 3"/></svg>Password</button>
       </nav>
       <div class="gmain">
@@ -429,13 +430,16 @@ summary{cursor:pointer;font-weight:600;margin-top:12px}
               <div><label for="mk">Kelas</label><input id="mk" placeholder="Contoh: XII MPLB (kosong = semua kelas)"></div>
               <div><label for="md">Durasi (menit)</label><input id="md" type="number" value="90" min="5"></div>
               <div><label for="mt">Token ujian</label><input id="mt" placeholder="Minimal 4 karakter"></div>
+              <div><label for="mjt">Tanggal ujian (jadwal)</label><input id="mjt" type="date"></div>
+              <div><label for="mjm">Jam mulai</label><input id="mjm" type="time"></div>
+              <div><label for="mjs">Jam selesai (otomatis dari durasi)</label><input id="mjs" type="time"></div>
             </div>
             <label style="display:flex;gap:10px;align-items:center;font-weight:600"><input id="ma" type="checkbox" checked style="width:auto"> Ujian dibuka (siswa bisa memilihnya)</label>
             <p class="msg" id="mm" role="status"></p>
             <button class="btn" id="msimpan">Simpan mata pelajaran</button>
             <button class="btn alt" id="mbatal" style="display:none">Batal ubah</button>
           </div>
-          <div class="box"><h2>Daftar mata pelajaran</h2><div class="tw" id="mlist"></div></div>
+          <div class="box"><h2>Daftar mata pelajaran</h2><div class="tw" id="mlist"></div><button class="btn alt" id="jcetak" style="max-width:260px">Cetak jadwal ujian</button></div>
         </div>
 
         <div class="pg" data-pg="aktif" data-peran="admin">
@@ -445,6 +449,40 @@ summary{cursor:pointer;font-weight:600;margin-top:12px}
             <p class="mut" id="aktifInfo">Memuat peserta...</p>
             <button class="btn alt" id="aktifMuat">Perbarui daftar</button>
             <div class="tw" id="aktifList"></div>
+          </div>
+        </div>
+
+        <div class="pg" data-pg="cetak" data-peran="admin">
+          <h1 class="pt">Cetak dokumen ujian</h1><p class="crumb">Kartu peserta, daftar hadir, dan berita acara pelaksanaan. Hasil cetak berukuran A4; pilih "Simpan sebagai PDF" di jendela cetak jika ingin menyimpan file.</p>
+          <div class="box">
+            <p class="mut" id="cinfo"></p>
+            <div class="row">
+              <div><label for="cjenis">Jenis dokumen</label><select id="cjenis"><option value="kartu">Kartu peserta</option><option value="hadir">Daftar hadir</option><option value="ba">Berita acara pelaksanaan</option></select></div>
+              <div><label for="ckelas">Kelas</label><select id="ckelas"></select></div>
+              <div data-cetak="hadir ba"><label for="cmapel">Mata pelajaran</label><select id="cmapel"></select></div>
+              <div><label for="ctahun">Tahun pelajaran</label><input id="ctahun" placeholder="2026/2027"></div>
+              <div data-cetak="hadir ba"><label for="ctanggal">Tanggal (otomatis, bisa diubah)</label><input id="ctanggal" type="date"></div>
+              <div data-cetak="hadir ba"><label for="cmulai">Jam mulai</label><input id="cmulai" type="time"></div>
+              <div data-cetak="hadir ba"><label for="cselesai">Jam selesai</label><input id="cselesai" type="time"></div>
+              <div><label for="cruang">Ruang (boleh kosong)</label><input id="cruang"></div>
+              <div><label for="csesi">Sesi (boleh kosong)</label><input id="csesi"></div>
+              <div data-cetak="hadir ba"><label for="ctempat">Tempat penandatanganan</label><input id="ctempat"></div>
+            </div>
+          </div>
+          <div class="box">
+            <h2>Penandatangan</h2>
+            <p class="mut" style="margin-top:0">Nama dan NIP ini dipakai di kartu peserta, daftar hadir, dan berita acara. Tersimpan otomatis setelah menekan Cetak.</p>
+            <div class="row">
+              <div><label for="cproktor">Nama proktor</label><input id="cproktor"></div>
+              <div><label for="cnipproktor">NIP proktor</label><input id="cnipproktor"></div>
+              <div><label for="cpengawas">Nama pengawas</label><input id="cpengawas"></div>
+              <div><label for="cnippengawas">NIP pengawas</label><input id="cnippengawas"></div>
+              <div><label for="ckepsek">Nama kepala sekolah</label><input id="ckepsek"></div>
+              <div><label for="cnipkepsek">NIP kepala sekolah</label><input id="cnipkepsek"></div>
+            </div>
+            <p class="mut">Isian yang dikosongkan akan dicetak sebagai titik-titik untuk diisi tangan. Daftar hadir dan berita acara dicetak satu halaman per kelas.</p>
+            <button class="btn" id="cbuat">Cetak</button>
+            <p class="msg" id="cm"></p>
           </div>
         </div>
 
@@ -1072,6 +1110,7 @@ function halaman(n){
   if(n==='siswa'&&PERAN==='admin')muatSiswa();
   if(n==='aktif'&&PERAN==='admin')muatPesertaAktif();
   if(n==='akun'&&PERAN==='admin')muatAkunGuru();
+  if(n==='cetak'&&PERAN==='admin'){siapkanCetak();ambilJadwal()}
   scrollTo(0,0);
 }
 document.querySelectorAll('#guru .gnav button').forEach(b=>b.onclick=()=>halaman(b.dataset.pg));
@@ -1188,18 +1227,18 @@ async function muatMapel(){
   const j=await api('uo_daftar_mapel_staf_akun',{p_username:PERAN==='admin'?'':USER,p_password:PW});
   if(!j.ok){tw.textContent='Daftar mata pelajaran gagal dimuat.';return msg('#mm',pesanErr(j),0)}
   if(!Array.isArray(j.mapel)){tw.textContent='Format data mata pelajaran dari server tidak sesuai. Periksa fungsi uo_daftar_mapel_staf_akun di Supabase.';return msg('#mm','Server tidak mengirim daftar mata pelajaran dalam format yang dikenali.',0)}
-  MP=j.mapel;
+  MP=j.mapel;await ambilJadwal();
   isiPilih('#sm',false);isiPilih('#rsel',PERAN==='admin');detailSoal();dash();
   tw.innerHTML='';
   if(!MP.length){tw.textContent='Belum ada mata pelajaran yang dikembalikan server.';return msg('#mm','Daftar mata pelajaran kosong.',0)}
   msg('#mm','Daftar mata pelajaran berhasil dimuat: '+MP.length+'.',1);
-  const tb=document.createElement('table');tb.innerHTML='<tr><th>Mapel</th><th>Kelas</th><th>Token</th><th>Jumlah soal</th><th>Status upload soal</th><th>Status ujian</th><th></th></tr>';
+  const tb=document.createElement('table');tb.innerHTML='<tr><th>Mapel</th><th>Kelas</th><th>Token</th><th>Jumlah soal</th><th>Status upload soal</th><th>Status ujian</th><th>Jadwal</th><th></th></tr>';
   MP.forEach(m=>{
     const r=tb.insertRow();[m.nama,m.kelas||'semua',m.token,m.soal].forEach(v=>{r.insertCell().textContent=v});
-    const st=r.insertCell(),badge=document.createElement('span');badge.className='bd'+(Number(m.soal)>0?'':' off');badge.textContent=Number(m.soal)>0?'Sudah upload':'Belum upload';st.append(badge);r.insertCell().textContent=m.aktif?'dibuka':'ditutup';
+    const st=r.insertCell(),badge=document.createElement('span');badge.className='bd'+(Number(m.soal)>0?'':' off');badge.textContent=Number(m.soal)>0?'Sudah upload':'Belum upload';st.append(badge);r.insertCell().textContent=m.aktif?'dibuka':'ditutup';r.insertCell().textContent=teksJadwal(m);
     const c=r.insertCell(),u=document.createElement('button'),h=document.createElement('button');
     u.className=h.className='btn alt';u.style.margin='0 0 6px';h.style.margin='0';u.textContent='Ubah';h.textContent='Hapus';
-    u.onclick=()=>{EDIT=m.id;$('#mn').value=m.nama;$('#mk').value=m.kelas;$('#md').value=m.durasi;$('#mt').value=m.token;$('#ma').checked=m.aktif;$('#mbatal').style.display='block';msg('#mm','Mengubah "'+m.nama+'". Tekan Simpan setelah selesai.');scrollTo(0,0)};
+    u.onclick=()=>{EDIT=m.id;$('#mn').value=m.nama;$('#mk').value=m.kelas;$('#md').value=m.durasi;$('#mt').value=m.token;$('#ma').checked=m.aktif;const x=JADWAL[String(m.id)]||{};$('#mjt').value=x.tanggal||'';$('#mjm').value=x.jam_mulai||'';$('#mjs').value=x.jam_selesai||'';$('#mbatal').style.display='block';msg('#mm','Mengubah "'+m.nama+'". Tekan Simpan setelah selesai.');scrollTo(0,0)};
     h.onclick=async()=>{
       if(!confirm('Hapus "'+m.nama+'" beserta '+m.soal+' soal dan '+m.hasil+' hasil siswa? Tidak bisa dibatalkan.'))return;
       const j=await api('uo_admin_hapus_mapel',{p_password:PW,p_id:m.id});
@@ -1209,7 +1248,7 @@ async function muatMapel(){
   });
   tw.append(tb);
 }
-function resetMapel(){EDIT=null;$('#mn').value=$('#mk').value=$('#mt').value='';$('#md').value=90;$('#ma').checked=true;$('#mbatal').style.display='none'}
+function resetMapel(){EDIT=null;$('#mn').value=$('#mk').value=$('#mt').value=$('#mjt').value=$('#mjm').value=$('#mjs').value='';$('#md').value=90;$('#ma').checked=true;$('#mbatal').style.display='none'}
 $('#mbatal').onclick=()=>{resetMapel();msg('#mm','')};
 $('#msimpan').onclick=async()=>{
   const nama=$('#mn').value.trim(),token=$('#mt').value.trim();
@@ -1218,7 +1257,174 @@ $('#msimpan').onclick=async()=>{
   msg('#mm','Menyimpan...');
   const j=await api('uo_admin_simpan_mapel',{p_password:PW,p_id:EDIT,p_nama:nama,p_kelas:$('#mk').value.trim(),p_durasi:Number($('#md').value)||90,p_token:token,p_aktif:$('#ma').checked});
   if(!j.ok)return msg('#mm',pesanErr(j),0);
-  resetMapel();await muatMapel();if(!$('#mm').classList.contains('bad'))msg('#mm','Tersimpan. Daftar mata pelajaran berhasil diperbarui.',1);
+  const jt=$('#mjt').value,jm=$('#mjm').value,js=$('#mjs').value||tambahMenit(jm,Number($('#md').value)||90),kelas=$('#mk').value.trim(),lama=EDIT;
+  let jadwalOk=true;
+  if(lama){if(jt||JADWAL[String(lama)])jadwalOk=await simpanJadwalMapel(lama,jt,jm,js)}
+  resetMapel();await muatMapel();
+  if(!lama&&jt){ // mapel baru: cari id-nya dari daftar terbaru
+    const id=j.id||(MP.filter(m=>m.nama===nama&&String(m.kelas||'').trim()===kelas).map(m=>Number(m.id)).sort((a,b)=>b-a)[0]);
+    if(id){jadwalOk=await simpanJadwalMapel(id,jt,jm,js);await muatMapel()}
+  }
+  if(!$('#mm').classList.contains('bad'))msg('#mm',jadwalOk?'Tersimpan. Daftar mata pelajaran berhasil diperbarui.':'Mata pelajaran tersimpan, tetapi jadwal hanya tersimpan di perangkat ini. Jalankan MIGRASI-JADWAL-UJIAN.sql di Supabase.',jadwalOk?1:0);
+};
+
+/* ================= CETAK: kartu peserta, daftar hadir, berita acara ================= */
+let DATA_SISWA=[];
+const escH=v=>String(v==null?'':v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const CETAK_ISIAN=['ctahun','ctanggal','cmulai','cselesai','cruang','csesi','cpengawas','cnippengawas','cproktor','cnipproktor','ckepsek','cnipkepsek','ctempat'];
+const hariIni=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+function tahunPelajaran(){const d=new Date(),y=d.getFullYear();return d.getMonth()>=6?y+'/'+(y+1):(y-1)+'/'+y}
+function siapkanCetak(){
+  const simpan=ld('uo:cetak')||{};
+  CETAK_ISIAN.forEach(id=>{const el=$('#'+id);if(el&&id!=='ctanggal'&&!el.value&&simpan[id])el.value=simpan[id]});
+  if(!$('#ctanggal').value)$('#ctanggal').value=hariIni();
+  if(!$('#ctahun').value)$('#ctahun').value=tahunPelajaran();
+  if(!$('#ctempat').value)$('#ctempat').value='Pamarayan';
+  const km=$('#ckelas'),pilihK=km.value;
+  const kelas=[...new Set(DATA_SISWA.map(s=>String(s.kelas||'').trim()).filter(Boolean))].sort();
+  km.innerHTML='<option value="">Semua kelas</option>'+kelas.map(k=>'<option>'+escH(k)+'</option>').join('');
+  if(kelas.includes(pilihK))km.value=pilihK;
+  const mm=$('#cmapel'),pilihM=mm.value;
+  mm.innerHTML='<option value="">Pilih mata pelajaran</option>'+MP.map(m=>'<option value="'+escH(m.id)+'">'+escH(m.nama)+(m.kelas?' ('+escH(m.kelas)+')':'')+'</option>').join('');
+  if(MP.some(m=>String(m.id)===pilihM))mm.value=pilihM;
+  aturFormCetak();
+  $('#cinfo').textContent=DATA_SISWA.length?DATA_SISWA.length+' siswa terdaftar dari '+kelas.length+' kelas.':'Data siswa belum termuat. Buka menu Data siswa dulu, lalu kembali ke sini.';
+}
+function aturFormCetak(){
+  const j=$('#cjenis').value;
+  document.querySelectorAll('#guru [data-cetak]').forEach(e=>e.style.display=e.dataset.cetak.split(' ').includes(j)?'':'none');
+}
+// Jam dari jadwal. Tanggal: daftar hadir = tanggal jadwal; berita acara = hari pencetakan.
+function isiDariJadwal(){
+  const m=MP.find(x=>String(x.id)===$('#cmapel').value),jd=m&&JADWAL[String(m.id)];
+  if(jd&&jd.jam_mulai){$('#cmulai').value=jd.jam_mulai;$('#cselesai').value=jd.jam_selesai||tambahMenit(jd.jam_mulai,m.durasi)}
+  $('#ctanggal').value=($('#cjenis').value==='hadir'&&jd&&jd.tanggal)?jd.tanggal:hariIni();
+}
+$('#cjenis').onchange=()=>{aturFormCetak();isiDariJadwal()};
+$('#cmapel').onchange=()=>{
+  const m=MP.find(x=>String(x.id)===$('#cmapel').value);if(!m)return;
+  isiDariJadwal();
+  if(m.kelas&&[...$('#ckelas').options].some(o=>o.value===m.kelas.trim()))$('#ckelas').value=m.kelas.trim();
+  if($('#cmulai').value&&!$('#cselesai').value&&m.durasi){const[h,i]=$('#cmulai').value.split(':').map(Number),t=h*60+i+Number(m.durasi);$('#cselesai').value=String(Math.floor(t/60)%24).padStart(2,'0')+':'+String(t%60).padStart(2,'0')}
+};
+function tglIndo(v){v=v||hariIni();if(!v)return{hari:'....................',tgl:'....................................'};const d=new Date(v+'T00:00:00');return{hari:d.toLocaleDateString('id-ID',{weekday:'long'}),tgl:d.toLocaleDateString('id-ID',{day:'numeric',month:'long',year:'numeric'})}}
+const isi=(v,t)=>v?escH(v):(t||'..............................');
+function kopSurat(judul,sub){
+  return '<div class="kop"><img src="'+new URL('logo-smk.png',location.href).href+'" alt=""><img class="kanan" src="'+new URL('logo-banten.png',location.href).href+'" alt=""><div><div class="k1">SMK BINA MANDIRI PAMARAYAN</div><div class="k2">'+judul+'</div>'+(sub?'<div class="k3">'+sub+'</div>':'')+'</div></div>';
+}
+function ttd(jabatan,nama,nip,tempatTgl){
+  return '<div class="ttd">'+(tempatTgl?'<div>'+tempatTgl+'</div>':'')+'<div>'+jabatan+'</div><div class="sp"></div><div class="nm">'+isi(nama,'(.......................................)')+'</div><div>NIP. '+isi(nip,'.........................')+'</div></div>';
+}
+function cetakHTML(judul,body,css){
+  const doc='<!doctype html><html><head><meta charset="utf-8"><title>'+escH(judul)+'</title><style>'+
+  '@page{size:A4;margin:12mm}*{box-sizing:border-box}body{font-family:Arial,Helvetica,sans-serif;color:#000;font-size:11pt;margin:0}'+
+  '.hal{page-break-after:always}.hal:last-child{page-break-after:auto}'+
+  '.kop{position:relative;min-height:66px;display:flex;align-items:center;justify-content:center;text-align:center;border-bottom:3px double #000;padding:0 70px 8px;margin-bottom:12px}.kop img{position:absolute;left:0;top:0;width:62px;height:62px;object-fit:contain}.kop img.kanan{left:auto;right:0}'+
+  '.k1{font-size:15pt;font-weight:700}.k2{font-size:12.5pt;font-weight:700;margin-top:2px}.k3{font-size:10.5pt;margin-top:2px}'+
+  'table{border-collapse:collapse;width:100%}.info td{padding:2px 4px;vertical-align:top}'+
+  '.ttd{width:62mm;margin-left:auto;margin-top:16px;text-align:left;line-height:1.5}.ttd .sp{height:58px}.ttd .nm{font-weight:700;text-decoration:underline}'+
+  (css||'')+'</style></head><body>'+body+'</body></html>';
+  let fr=document.getElementById('frCetak');if(fr)fr.remove();
+  fr=document.createElement('iframe');fr.id='frCetak';fr.style.cssText='position:fixed;right:0;bottom:0;width:0;height:0;border:0';
+  document.body.append(fr);
+  const d=fr.contentWindow.document;d.open();d.write(doc);d.close();
+  const imgs=[...d.images],siap=()=>{try{fr.contentWindow.focus();fr.contentWindow.print()}catch(e){alert('Browser tidak bisa mencetak. Coba buka halaman admin di Chrome.')}};
+  Promise.all(imgs.map(im=>im.complete?1:new Promise(r=>{im.onload=im.onerror=r}))).then(()=>setTimeout(siap,200));
+}
+function kartuPeserta(siswa,f){
+  const kartu=siswa.map(s=>'<div class="kartu">'+
+    '<div class="kh"><img src="'+new URL('logo-smk.png',location.href).href+'" alt=""><div class="kht"><b>KARTU PESERTA</b><div>Asesmen Sumatif Akhir Jenjang (ASAJ)</div><div>SMK Bina Mandiri Pamarayan · TP '+isi(f.ctahun,'.........')+'</div></div><img src="'+new URL('logo-banten.png',location.href).href+'" alt=""></div>'+
+    '<div class="kb"><div class="foto">Pas foto<br>3 x 4</div><table class="info">'+
+    '<tr><td>Nama</td><td>:</td><td><b>'+escH(s.nama)+'</b></td></tr>'+
+    '<tr><td>NIS</td><td>:</td><td><b class="nis">'+escH(s.nis)+'</b></td></tr>'+
+    '<tr><td>Kelas</td><td>:</td><td>'+escH(s.kelas||'-')+'</td></tr>'+
+    '<tr><td>Ruang</td><td>:</td><td>'+isi(f.cruang,'..........')+'</td></tr>'+
+    '<tr><td>Sesi</td><td>:</td><td>'+isi(f.csesi,'..........')+'</td></tr></table></div>'+
+    '<div class="kn">Masuk aplikasi ujian dengan NIS di atas. Token diberikan pengawas di setiap mata pelajaran.</div>'+
+    '<div class="kt">Kepala Sekolah,<div class="sp"></div><b>'+isi(f.ckepsek,'(...............................)')+'</b></div>'+
+    '</div>');
+  let body='';for(let i=0;i<kartu.length;i+=8)body+='<div class="hal grid">'+kartu.slice(i,i+8).join('')+'</div>';
+  cetakHTML('Kartu Peserta',body,
+    '.grid{display:grid;grid-template-columns:1fr 1fr;gap:4mm}.kartu{border:1.5px solid #000;padding:3mm;height:64mm;overflow:hidden;font-size:8.5pt;display:flex;flex-direction:column;page-break-inside:avoid}'+
+    '.kh{display:flex;gap:6px;align-items:center;border-bottom:1px solid #000;padding-bottom:2mm;line-height:1.25}.kh img{width:34px;height:34px;object-fit:contain}.kht{flex:1;text-align:center}.kh b{font-size:10.5pt}'+
+    '.kb{display:flex;gap:3mm;margin-top:2mm}.foto{flex:none;width:18mm;height:24mm;border:1px dashed #666;display:grid;place-items:center;text-align:center;font-size:7pt;color:#666}'+
+    '.kartu table{font-size:9pt}.kb .info td{padding:0 2px;line-height:1.3}.nis{font-size:10.5pt;letter-spacing:.5px}.kn{font-size:7pt;font-style:italic;margin-top:auto}'+
+    '.kt{position:relative;text-align:right;font-size:8pt;margin-top:1mm}.kt .sp{height:8mm}');
+}
+function daftarHadir(per,m,f){
+  const t=tglIndo(f.ctanggal);
+  const body=per.map(([kelas,siswa])=>'<div class="hal">'+kopSurat('DAFTAR HADIR PESERTA','Asesmen Sumatif Akhir Jenjang (ASAJ) · Tahun Pelajaran '+isi(f.ctahun,'.........'))+
+    '<table class="info" style="width:auto;margin-bottom:8px"><tr><td>Mata pelajaran</td><td>:</td><td><b>'+escH(m.nama)+'</b></td></tr><tr><td>Kelas</td><td>:</td><td>'+escH(kelas)+'</td></tr>'+
+    '<tr><td>Hari / tanggal</td><td>:</td><td>'+t.hari+', '+t.tgl+'</td></tr><tr><td>Waktu</td><td>:</td><td>'+isi(f.cmulai,'.......')+' – '+isi(f.cselesai,'.......')+' WIB</td></tr>'+
+    '<tr><td>Ruang / sesi</td><td>:</td><td>'+isi(f.cruang,'.......')+' / '+isi(f.csesi,'.......')+'</td></tr></table>'+
+    '<table class="dh"><tr><th style="width:9mm">No</th><th style="width:30mm">NIS</th><th>Nama peserta</th><th colspan="2" style="width:58mm">Tanda tangan</th><th style="width:22mm">Ket.</th></tr>'+
+    siswa.map((s,i)=>'<tr><td class="c">'+(i+1)+'</td><td>'+escH(s.nis)+'</td><td>'+escH(s.nama)+'</td>'+(i%2===0?'<td>'+(i+1)+'.</td><td></td>':'<td></td><td>'+(i+1)+'.</td>')+'<td></td></tr>').join('')+
+    '</table><p style="margin:8px 0 0">Jumlah peserta: '+siswa.length+' &nbsp;·&nbsp; Hadir: ........ &nbsp;·&nbsp; Tidak hadir: ........</p>'+
+    ttd('Pengawas,',f.cpengawas,f.cnippengawas,escH(f.ctempat||'Pamarayan')+', '+t.tgl)+'</div>').join('');
+  cetakHTML('Daftar Hadir '+m.nama,body,'.dh th,.dh td{border:1px solid #000;padding:4px 5px;font-size:10pt}.dh th{background:#eee}.dh td{height:8mm}.dh .c{text-align:center}');
+}
+function beritaAcara(per,m,f){
+  const t=tglIndo(f.ctanggal),garis='<div class="gr"></div>'.repeat(4);
+  const body=per.map(([kelas,siswa])=>'<div class="hal">'+kopSurat('BERITA ACARA PELAKSANAAN','Asesmen Sumatif Akhir Jenjang (ASAJ) · Tahun Pelajaran '+isi(f.ctahun,'.........'))+
+    '<p style="text-align:justify;line-height:1.6">Pada hari ini <b>'+t.hari+'</b>, tanggal <b>'+t.tgl+'</b>, di SMK Bina Mandiri Pamarayan telah diselenggarakan Asesmen Sumatif Akhir Jenjang (ASAJ) berbasis aplikasi ujian offline untuk mata pelajaran <b>'+escH(m.nama)+'</b>, dari pukul '+isi(f.cmulai,'.......')+' sampai dengan pukul '+isi(f.cselesai,'.......')+' WIB.</p>'+
+    '<table class="info ba"><tr><td>1.</td><td>Kelas</td><td>:</td><td>'+escH(kelas)+'</td></tr><tr><td></td><td>Ruang / sesi</td><td>:</td><td>'+isi(f.cruang,'.......')+' / '+isi(f.csesi,'.......')+'</td></tr>'+
+    '<tr><td></td><td>Jumlah peserta seharusnya</td><td>:</td><td>'+siswa.length+' orang</td></tr><tr><td></td><td>Jumlah peserta hadir</td><td>:</td><td>.......... orang</td></tr>'+
+    '<tr><td></td><td>Jumlah peserta tidak hadir</td><td>:</td><td>.......... orang</td></tr><tr><td></td><td>NIS peserta tidak hadir</td><td>:</td><td>.......................................................................</td></tr>'+
+    '<tr><td>2.</td><td colspan="3">Catatan selama pelaksanaan ujian:</td></tr></table>'+garis+
+    '<p style="margin-top:14px">Berita acara ini dibuat dengan sesungguhnya.</p>'+
+    '<div class="tgl">'+escH(f.ctempat||'Pamarayan')+', '+t.tgl+'</div>'+
+    '<div class="tiga">'+ttd('Proktor,',f.cproktor,f.cnipproktor)+ttd('Pengawas,',f.cpengawas,f.cnippengawas)+'</div>'+
+    '<div class="tiga satu">'+ttd('Mengetahui,<br>Kepala Sekolah,',f.ckepsek,f.cnipkepsek)+'</div></div>').join('');
+  cetakHTML('Berita Acara '+m.nama,body,'.ba td{padding:3px 4px}.gr{border-bottom:1px dotted #000;height:8mm;margin-left:22px}.tgl{text-align:right;margin-top:14px}.tiga{display:flex;justify-content:space-between}.tiga .ttd{margin:10px 0 0}.tiga.satu{justify-content:center}');
+}
+$('#cbuat').onclick=async()=>{
+  const f={};CETAK_ISIAN.forEach(id=>f[id]=$('#'+id).value.trim());sv('uo:cetak',f);
+  if(!DATA_SISWA.length){msg('#cm','Memuat data siswa...');await muatSiswa()}
+  if(!DATA_SISWA.length)return msg('#cm','Belum ada data siswa. Unggah daftar siswa di menu Data siswa.',0);
+  const jenis=$('#cjenis').value,kelas=$('#ckelas').value;
+  const urut=(a,b)=>String(a.kelas||'').localeCompare(String(b.kelas||''))||String(a.nama||'').localeCompare(String(b.nama||''),'id');
+  const siswa=DATA_SISWA.filter(s=>!kelas||String(s.kelas||'').trim()===kelas).sort(urut);
+  if(!siswa.length)return msg('#cm','Tidak ada siswa di kelas '+kelas+'.',0);
+  msg('#cm','');
+  if(jenis==='kartu')return kartuPeserta(siswa,f);
+  const m=MP.find(x=>String(x.id)===$('#cmapel').value);
+  if(!m)return msg('#cm','Pilih mata pelajaran dulu.',0);
+  const per=[];siswa.forEach(s=>{const k=String(s.kelas||'').trim()||'-';let g=per.find(x=>x[0]===k);if(!g)per.push(g=[k,[]]);g[1].push(s)});
+  if(jenis==='hadir')daftarHadir(per,m,f);else beritaAcara(per,m,f);
+};
+
+/* ================= JADWAL UJIAN (diisi di form Mata pelajaran) ================= */
+let JADWAL={}; // mapel_id -> {tanggal, jam_mulai, jam_selesai}
+let JADWAL_SERVER=true;
+const tambahMenit=(jam,menit)=>{if(!jam||!menit)return'';const[h,i]=jam.split(':').map(Number),t=h*60+i+Number(menit);return String(Math.floor(t/60)%24).padStart(2,'0')+':'+String(t%60).padStart(2,'0')};
+async function ambilJadwal(){
+  if(PERAN!=='admin')return;
+  const j=await api('uo_admin_lihat_jadwal',{p_password:PW});
+  if(j.ok){JADWAL_SERVER=true;JADWAL={};(j.jadwal||[]).forEach(r=>JADWAL[String(r.mapel_id)]={tanggal:r.tanggal||'',jam_mulai:r.jam_mulai||'',jam_selesai:r.jam_selesai||''});sv('uo:jadwal',JADWAL)}
+  else{JADWAL_SERVER=false;JADWAL=ld('uo:jadwal')||{}}
+}
+async function simpanJadwalMapel(mid,tanggal,mulai,selesai){
+  const d={mapel_id:Number(mid),tanggal,jam_mulai:mulai,jam_selesai:selesai};
+  if(tanggal)JADWAL[String(mid)]={tanggal,jam_mulai:mulai,jam_selesai:selesai};else delete JADWAL[String(mid)];
+  sv('uo:jadwal',JADWAL);
+  const j=await api('uo_admin_simpan_jadwal',{p_password:PW,p_jadwal:[d]});
+  JADWAL_SERVER=!!j.ok;return j.ok;
+}
+const teksJadwal=m=>{const x=JADWAL[String(m.id)];if(!x||!x.tanggal)return'-';const d=new Date(x.tanggal+'T00:00:00');
+  return d.toLocaleDateString('id-ID',{weekday:'short',day:'numeric',month:'short',year:'numeric'})+(x.jam_mulai?' · '+x.jam_mulai+'–'+(x.jam_selesai||tambahMenit(x.jam_mulai,m.durasi)):'')};
+$('#mjm').onchange=()=>{if(!$('#mjs').value)$('#mjs').value=tambahMenit($('#mjm').value,$('#md').value)};
+$('#jcetak').onclick=()=>{
+  const f=ld('uo:cetak')||{};if(!f.ctahun)f.ctahun=tahunPelajaran();
+  const baris=MP.filter(m=>JADWAL[String(m.id)]&&JADWAL[String(m.id)].tanggal).map(m=>({m,...JADWAL[String(m.id)]}))
+    .sort((a,b)=>(a.tanggal+a.jam_mulai).localeCompare(b.tanggal+b.jam_mulai));
+  if(!baris.length)return msg('#mm','Belum ada mata pelajaran yang diberi jadwal. Tekan Ubah pada mapel, isi tanggal dan jam, lalu Simpan.',0);
+  let no=0,isiTabel='',tglLalu='';
+  baris.forEach(b=>{const t=tglIndo(b.tanggal),baru=b.tanggal!==tglLalu;tglLalu=b.tanggal;
+    isiTabel+='<tr><td class="c">'+(++no)+'</td><td>'+(baru?t.hari+', '+t.tgl:'')+'</td><td class="c">'+escH(b.jam_mulai||'....')+' – '+escH(b.jam_selesai||tambahMenit(b.jam_mulai,b.m.durasi)||'....')+'</td><td>'+escH(b.m.nama)+'</td><td>'+escH(b.m.kelas||'Semua kelas')+'</td><td class="c">'+escH(b.m.durasi)+' menit</td></tr>'});
+  const body='<div class="hal">'+kopSurat('JADWAL PELAKSANAAN','Asesmen Sumatif Akhir Jenjang (ASAJ) · Tahun Pelajaran '+isi(f.ctahun,'.........'))+
+    '<table class="dh"><tr><th style="width:9mm">No</th><th style="width:48mm">Hari / tanggal</th><th style="width:28mm">Waktu (WIB)</th><th>Mata pelajaran</th><th style="width:28mm">Kelas</th><th style="width:20mm">Durasi</th></tr>'+isiTabel+'</table>'+
+    ttd('Kepala Sekolah,',f.ckepsek,f.cnipkepsek,escH(f.ctempat||'Pamarayan')+', '+tglIndo().tgl)+'</div>';
+  cetakHTML('Jadwal Ujian',body,'.dh th,.dh td{border:1px solid #000;padding:5px 6px;font-size:10pt}.dh th{background:#eee}.dh .c{text-align:center}');
 };
 
 let SISWA_EDIT=null;
@@ -1228,7 +1434,7 @@ async function muatSiswa(){
   SISWATOT=Number(j.total)||0;dash();
   $('#sinfo').textContent=j.total?'Siswa terdaftar: '+j.total+' ('+(j.kelas||[]).map(k=>k.kelas+': '+k.jumlah).join(', ')+')':'Belum ada siswa terdaftar.';
   const tw=$('#slist');tw.innerHTML='';
-  const data=Array.isArray(j.siswa)?j.siswa:[];
+  const data=Array.isArray(j.siswa)?j.siswa:[];DATA_SISWA=data;if(document.querySelector('#guru .pg[data-pg="cetak"]')?.classList.contains('on'))siapkanCetak();
   if(!data.length){tw.textContent='Belum ada data siswa yang dikembalikan server. Periksa SQL PERBAIKAN-TAMPIL-DATA-SISWA.sql.';return}
   const tb=document.createElement('table');tb.innerHTML='<tr><th>NIS</th><th>Nama</th><th>Kelas</th><th>Aksi</th></tr>';
   data.forEach(st=>{

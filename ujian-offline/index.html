@@ -1314,7 +1314,7 @@ function kopSurat(judul,sub){
   return '<div class="kop"><img src="'+new URL('logo-smk.png',location.href).href+'" alt=""><img class="kanan" src="'+new URL('logo-banten.png',location.href).href+'" alt=""><div><div class="k1">SMK BINA MANDIRI PAMARAYAN</div><div class="k2">'+judul+'</div>'+(sub?'<div class="k3">'+sub+'</div>':'')+'</div></div>';
 }
 function ttd(jabatan,nama,nip,tempatTgl){
-  return '<div class="ttd">'+(tempatTgl?'<div>'+tempatTgl+'</div>':'')+'<div>'+jabatan+'</div><div class="sp"></div><div class="nm">'+isi(nama,'(.......................................)')+'</div><div>NIP. '+isi(nip,'.........................')+'</div></div>';
+  return '<div class="ttd">'+(tempatTgl?'<div class="tm">'+tempatTgl+'</div>':'')+'<div>'+jabatan+'</div><div class="sp"></div><div class="nm">'+isi(nama,'(.......................................)')+'</div><div>NIP. '+isi(nip,'.........................')+'</div></div>';
 }
 function cetakHTML(judul,body,css){
   const doc='<!doctype html><html><head><meta charset="utf-8"><title>'+escH(judul)+'</title><style>'+
@@ -1323,7 +1323,7 @@ function cetakHTML(judul,body,css){
   '.kop{position:relative;min-height:66px;display:flex;align-items:center;justify-content:center;text-align:center;border-bottom:3px double #000;padding:0 70px 8px;margin-bottom:12px}.kop img{position:absolute;left:0;top:0;width:62px;height:62px;object-fit:contain}.kop img.kanan{left:auto;right:0}'+
   '.k1{font-size:15pt;font-weight:700}.k2{font-size:12.5pt;font-weight:700;margin-top:2px}.k3{font-size:10.5pt;margin-top:2px}'+
   'table{border-collapse:collapse;width:100%}.info td{padding:2px 4px;vertical-align:top}'+
-  '.ttd{width:62mm;margin-left:auto;margin-top:16px;text-align:left;line-height:1.5}.ttd .sp{height:58px}.ttd .nm{font-weight:700;text-decoration:underline}'+
+  '.ttd{width:66mm;margin-left:auto;margin-top:16px;text-align:left;line-height:1.5}.ttd .tm{white-space:nowrap}.ttd .sp{height:58px}.ttd .nm{font-weight:700;text-decoration:underline}'+
   (css||'')+'</style></head><body>'+body+'</body></html>';
   let fr=document.getElementById('frCetak');if(fr)fr.remove();
   fr=document.createElement('iframe');fr.id='frCetak';fr.style.cssText='position:fixed;right:0;bottom:0;width:0;height:0;border:0';
@@ -1333,6 +1333,7 @@ function cetakHTML(judul,body,css){
   Promise.all(imgs.map(im=>im.complete?1:new Promise(r=>{im.onload=im.onerror=r}))).then(()=>setTimeout(siap,200));
 }
 function kartuPeserta(siswa,f){
+  const tk=tglIndo(f.ctanggal);
   const kartu=siswa.map(s=>'<div class="kartu">'+
     '<div class="kh"><img src="'+new URL('logo-smk.png',location.href).href+'" alt=""><div class="kht"><b>KARTU PESERTA</b><div>Asesmen Sumatif Akhir Jenjang (ASAJ)</div><div>SMK Bina Mandiri Pamarayan · TP '+isi(f.ctahun,'.........')+'</div></div><img src="'+new URL('logo-banten.png',location.href).href+'" alt=""></div>'+
     '<div class="kb"><div class="foto">Pas foto<br>3 x 4</div><table class="info">'+
@@ -1342,7 +1343,7 @@ function kartuPeserta(siswa,f){
     '<tr><td>Ruang</td><td>:</td><td>'+isi(f.cruang,'..........')+'</td></tr>'+
     '<tr><td>Sesi</td><td>:</td><td>'+isi(f.csesi,'..........')+'</td></tr></table></div>'+
     '<div class="kn">Masuk aplikasi ujian dengan NIS di atas. Token diberikan pengawas di setiap mata pelajaran.</div>'+
-    '<div class="kt">Kepala Sekolah,<div class="sp"></div><b>'+isi(f.ckepsek,'(...............................)')+'</b></div>'+
+    '<div class="kt">'+escH(f.ctempat||'Pamarayan')+', '+tk.tgl+'<br>Kepala Sekolah,<div class="sp"></div><b>'+isi(f.ckepsek,'(...............................)')+'</b></div>'+
     '</div>');
   let body='';for(let i=0;i<kartu.length;i+=8)body+='<div class="hal grid">'+kartu.slice(i,i+8).join('')+'</div>';
   cetakHTML('Kartu Peserta',body,
@@ -1350,7 +1351,7 @@ function kartuPeserta(siswa,f){
     '.kh{display:flex;gap:6px;align-items:center;border-bottom:1px solid #000;padding-bottom:2mm;line-height:1.25}.kh img{width:34px;height:34px;object-fit:contain}.kht{flex:1;text-align:center}.kh b{font-size:10.5pt}'+
     '.kb{display:flex;gap:3mm;margin-top:2mm}.foto{flex:none;width:18mm;height:24mm;border:1px dashed #666;display:grid;place-items:center;text-align:center;font-size:7pt;color:#666}'+
     '.kartu table{font-size:9pt}.kb .info td{padding:0 2px;line-height:1.3}.nis{font-size:10.5pt;letter-spacing:.5px}.kn{font-size:7pt;font-style:italic;margin-top:auto}'+
-    '.kt{position:relative;text-align:right;font-size:8pt;margin-top:1mm}.kt .sp{height:8mm}');
+    '.kt{position:relative;text-align:right;font-size:8pt;margin-top:1mm}.kt .sp{height:7mm}');
 }
 function daftarHadir(per,m,f){
   const t=tglIndo(f.ctanggal);
@@ -1373,10 +1374,9 @@ function beritaAcara(per,m,f){
     '<tr><td></td><td>Jumlah peserta tidak hadir</td><td>:</td><td>.......... orang</td></tr><tr><td></td><td>NIS peserta tidak hadir</td><td>:</td><td>.......................................................................</td></tr>'+
     '<tr><td>2.</td><td colspan="3">Catatan selama pelaksanaan ujian:</td></tr></table>'+garis+
     '<p style="margin-top:14px">Berita acara ini dibuat dengan sesungguhnya.</p>'+
-    '<div class="tgl">'+escH(f.ctempat||'Pamarayan')+', '+t.tgl+'</div>'+
-    '<div class="tiga">'+ttd('Proktor,',f.cproktor,f.cnipproktor)+ttd('Pengawas,',f.cpengawas,f.cnippengawas)+'</div>'+
-    '<div class="tiga satu">'+ttd('Mengetahui,<br>Kepala Sekolah,',f.ckepsek,f.cnipkepsek)+'</div></div>').join('');
-  cetakHTML('Berita Acara '+m.nama,body,'.ba td{padding:3px 4px}.gr{border-bottom:1px dotted #000;height:8mm;margin-left:22px}.tgl{text-align:right;margin-top:14px}.tiga{display:flex;justify-content:space-between}.tiga .ttd{margin:10px 0 0}.tiga.satu{justify-content:center}');
+    '<div class="tiga">'+ttd('Proktor,',f.cproktor,f.cnipproktor,'&nbsp;')+ttd('Pengawas,',f.cpengawas,f.cnippengawas,escH(f.ctempat||'Pamarayan')+', '+t.tgl)+'</div>'+
+    '<div class="tiga satu" style="margin-top:10px">'+ttd('Mengetahui,<br>Kepala Sekolah,',f.ckepsek,f.cnipkepsek)+'</div></div>').join('');
+  cetakHTML('Berita Acara '+m.nama,body,'.ba td{padding:3px 4px}.gr{border-bottom:1px dotted #000;height:8mm;margin-left:22px}.tiga{display:flex;justify-content:space-between;margin-top:14px}.tiga .ttd{margin:0}.tiga.satu{justify-content:center}');
 }
 $('#cbuat').onclick=async()=>{
   const f={};CETAK_ISIAN.forEach(id=>f[id]=$('#'+id).value.trim());sv('uo:cetak',f);

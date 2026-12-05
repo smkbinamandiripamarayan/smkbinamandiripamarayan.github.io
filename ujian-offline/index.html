@@ -235,6 +235,37 @@ summary{cursor:pointer;font-weight:600;margin-top:12px}
   #ujian .xp{padding:14px;border-radius:14px}
   #ujian .xn{position:sticky;bottom:0;background:var(--bg);padding:10px;z-index:5}
 }
+
+/* Tampilan gaya naskah asesmen: kotak stimulus, soal bernomor, tabel PG Kategori */
+#ujian .qcols{display:block;min-height:0}
+#ujian .qstim-panel{border:1px solid #94A3B8;border-radius:8px;background:#F8FAFC;padding:12px 16px;margin:0 0 18px}
+#ujian .qpanel-title{font-size:.78rem;font-weight:800;letter-spacing:.02em;text-transform:uppercase;color:var(--ink);margin:0 0 8px}
+#ujian #qstim{font-size:calc(var(--fs) - .05rem);line-height:1.6;margin:0}
+#ujian .qanswer-panel{padding:0 2px}
+#ujian #qprompt{font-weight:700;margin:0 0 10px}
+#ujian .qanswer-panel .qtype{display:block;background:transparent;padding:0;border-radius:0;margin:0 0 12px;font-size:.88rem;font-weight:400;font-style:italic;color:var(--mut)}
+#ujian .qanswer-panel .qtype:empty{display:none}
+#ujian .opt.cek b{border-radius:6px}
+#ujian .opt.cek[aria-pressed=true] b::after{content:"\2713"}
+#ujian .opt.cek[aria-pressed=true] b{font-size:0}
+#ujian .opt.cek[aria-pressed=true] b::after{font-size:1rem}
+.kat-table{width:100%;border-collapse:collapse;table-layout:fixed;background:var(--card)}
+.kat-table th,.kat-table td{border:1px solid #475569;padding:8px 10px;vertical-align:middle;font-size:var(--fs);line-height:1.45}
+.kat-table th{background:#F1F5F9;text-align:center;font-weight:800}
+.kat-table th.no,.kat-table td.no{width:48px;text-align:center}
+.kat-table th.pil,.kat-table td.pil{width:92px;text-align:center}
+.kat-table td.pernyataan{text-align:left;white-space:pre-line}
+.kat-box{width:30px;height:30px;border:2px solid #475569;border-radius:6px;background:var(--card);color:var(--accT);font:inherit;font-weight:800;font-size:1.05rem;cursor:pointer;padding:0;line-height:1}
+.kat-box[aria-pressed=true]{background:var(--acc);border-color:var(--acc)}
+.kat-box[aria-pressed=true]::after{content:"\2713"}
+.kat-wrap{overflow-x:auto}
+@media(max-width:600px){
+  #ujian .qstim-panel{padding:10px 12px}
+  .kat-table th,.kat-table td{padding:6px 6px;font-size:.92rem}
+  .kat-table th.no,.kat-table td.no{width:34px}
+  .kat-table th.pil,.kat-table td.pil{width:62px}
+  .kat-box{width:34px;height:34px}
+}
 </style>
 </head>
 <body>
@@ -294,12 +325,12 @@ summary{cursor:pointer;font-weight:600;margin-top:12px}
       <div class="xb">
         <div class="qcols">
           <div class="qstim-panel" id="stimPanel">
-            <div class="qpanel-title">Stimulus / Bacaan</div>
+            <div class="qpanel-title" id="stimTitle">Stimulus</div>
             <p class="q" id="qstim"></p>
           </div>
           <div class="qanswer-panel">
-            <div class="qtype" id="qtype"></div>
             <p class="q" id="qprompt"></p>
+            <div class="qtype" id="qtype"></div>
             <div id="opts"></div>
           </div>
         </div>
@@ -673,14 +704,23 @@ function sudahDijawab(q){
   return typeof a==='string'&&a.length>0;
 }
 function pisahStimulusPertanyaan(teks){
-  const t=String(teks||'').trim();
+  const t=String(teks||'').replace(/\r\n?/g,'\n').trim();
   if(!t)return {stimulus:'',pertanyaan:''};
-  // Pada template CBT, kalimat terakhir biasanya merupakan perintah/inti pertanyaan.
-  // Pemisahan ini menjaga seluruh teks asli; bila tidak ada batas kalimat, tampilkan semuanya sebagai pertanyaan.
+  // Penanda di template ("[STIMULUS GRUP]", "Perhatikan stimulus berikut!") tidak perlu tampil
+  // karena kotak sudah berjudul STIMULUS.
+  const bersih=x=>x.replace(/^\s*\[STIMULUS(?: GRUP)?\]\s*/i,'').replace(/^\s*Perhatikan stimulus berikut!?\s*/i,'').trim();
+  // 1) Bila ada baris kosong: paragraf terakhir = pertanyaan, paragraf sebelumnya = stimulus.
+  const para=t.split(/\n\s*\n/).map(x=>x.trim()).filter(Boolean);
+  if(para.length>=2){
+    const pertanyaan=para[para.length-1];
+    const stimulus=bersih(para.slice(0,-1).join('\n\n'));
+    return {stimulus,pertanyaan};
+  }
+  // 2) Jika tidak: kalimat terakhir = pertanyaan, sisanya = stimulus.
   const batas=[...t.matchAll(/[.!?](?:\s+|\n+)(?=[A-Z\[])/g)];
-  if(!batas.length)return {stimulus:'',pertanyaan:t};
+  if(!batas.length)return {stimulus:'',pertanyaan:bersih(t)||t};
   const b=batas[batas.length-1].index+batas[batas.length-1][0].length;
-  const stimulus=t.slice(0,b).trim();
+  const stimulus=bersih(t.slice(0,b));
   const pertanyaan=t.slice(b).trim();
   if(!pertanyaan)return {stimulus:'',pertanyaan:t};
   return {stimulus,pertanyaan};
@@ -694,31 +734,41 @@ function render(){
   const bentuk=q.bentuk||'PG_Sederhana';
   const bagian=pisahStimulusPertanyaan(q.t);
   $('#qstim').textContent=bagian.stimulus;
-  $('#qprompt').textContent=bagian.pertanyaan;
+  const labelBentuk={PG_Sederhana:'PG Sederhana',PG_Kompleks_MCMA:'PG Kompleks / MCMA - Pilih semua jawaban yang tepat',PG_Kategori:'PG Kategori'};
+  $('#qprompt').textContent=(S.cur+1)+'. ['+(labelBentuk[bentuk]||'PG Sederhana')+'] '+bagian.pertanyaan;
   $('#stimPanel').style.display=bagian.stimulus?'':'none';
-  const label={PG_Sederhana:'Pilihan Ganda',PG_Kompleks_MCMA:'Pilihan Ganda Kompleks · Pilih lebih dari satu',PG_Kategori:'Pilihan Ganda Kategori · Benar/Salah'};
-  $('#qtype').textContent=(label[bentuk]||'Pilihan Ganda')+(q.grup?' · Grup '+q.grup:'');
+  $('#stimTitle').textContent=(q.jenis==='Grup'?'STIMULUS GRUP':'STIMULUS')+(q.jenis==='Grup'&&q.grup?' ('+q.grup+')':' (SOAL NOMOR '+(S.cur+1)+')');
+  const petunjuk={PG_Kategori:'Beri tanda centang (\u2713) pada kolom Benar atau Salah untuk setiap pernyataan berikut:'};
+  $('#qtype').textContent=petunjuk[bentuk]||'';
   const rb=$('#ragu');rb.setAttribute('aria-pressed',!!rg[q.id]);
   const box=$('#opts');box.innerHTML='';
   if(bentuk==='PG_Kategori'){
     const ans=S.jawab[q.id]&&typeof S.jawab[q.id]==='object'?S.jawab[q.id]:{};
+    const wrap=document.createElement('div');wrap.className='kat-wrap';
+    const tbl=document.createElement('table');tbl.className='kat-table';
+    tbl.innerHTML='<thead><tr><th class="no">No</th><th>Pernyataan</th><th class="pil">Benar</th><th class="pil">Salah</th></tr></thead>';
+    const tb=document.createElement('tbody');
     q.o.forEach((statement,i)=>{
-      const key='P'+(i+1),card=document.createElement('div');card.className='kat-item';
-      const text=document.createElement('div');text.className='kat-statement';text.textContent=key+'. '+statement;card.append(text);
-      const actions=document.createElement('div');actions.className='kat-actions';
+      const key='P'+(i+1),tr=document.createElement('tr');
+      const tdNo=document.createElement('td');tdNo.className='no';tdNo.textContent=i+1;
+      const tdP=document.createElement('td');tdP.className='pernyataan';tdP.textContent=statement;
+      tr.append(tdNo,tdP);
       ['Benar','Salah'].forEach(value=>{
-        const b=document.createElement('button');b.type='button';b.textContent=value;
-        b.setAttribute('aria-pressed',ans[key]===value);
-        b.onclick=()=>{const next={...(S.jawab[q.id]||{})};if(next[key]===value)delete next[key];else next[key]=value;S.jawab[q.id]=next;save();render()};
-        actions.append(b);
+        const td=document.createElement('td');td.className='pil';
+        const bt=document.createElement('button');bt.type='button';bt.className='kat-box';
+        bt.setAttribute('aria-label',value+' untuk pernyataan '+(i+1));
+        bt.setAttribute('aria-pressed',ans[key]===value);
+        bt.onclick=()=>{const next={...(S.jawab[q.id]||{})};if(next[key]===value)delete next[key];else next[key]=value;S.jawab[q.id]=next;save();render()};
+        td.append(bt);tr.append(td);
       });
-      card.append(actions);box.append(card);
+      tb.append(tr);
     });
+    tbl.append(tb);wrap.append(tbl);box.append(wrap);
   }else{
     const ans=bentuk==='PG_Kompleks_MCMA'?(Array.isArray(S.jawab[q.id])?S.jawab[q.id]:[]):S.jawab[q.id];
     shuf(q.o.map((_,i)=>i),S.nis+'#'+q.id).forEach((oi,pos)=>{
       const Lt=L[oi],b=document.createElement('button');
-      b.className='opt';
+      b.className='opt'+(bentuk==='PG_Kompleks_MCMA'?' cek':'');
       b.setAttribute('aria-pressed',bentuk==='PG_Kompleks_MCMA'?ans.includes(Lt):ans===Lt);
       b.innerHTML='<b></b><span></span>';b.firstChild.textContent=L[pos];b.lastChild.textContent=q.o[oi];
       b.onclick=()=>{

@@ -860,11 +860,10 @@ function render(){
   const bentuk=q.bentuk||'PG_Sederhana';
   const bagian=pisahStimulusPertanyaan(q.t);
   $('#qstim').textContent=bagian.stimulus;
-  const labelBentuk={PG_Sederhana:'PG Sederhana',PG_Kompleks_MCMA:'PG Kompleks / MCMA - Pilih semua jawaban yang tepat',PG_Kategori:'PG Kategori'};
-  $('#qprompt').textContent=(S.cur+1)+'. ['+(labelBentuk[bentuk]||'PG Sederhana')+'] '+bagian.pertanyaan;
+  $('#qprompt').textContent=(S.cur+1)+'. '+bagian.pertanyaan;
   $('#stimPanel').style.display=bagian.stimulus?'':'none';
   $('#stimTitle').textContent=(q.jenis==='Grup'?'STIMULUS GRUP':'STIMULUS')+(q.jenis==='Grup'&&q.grup?' ('+q.grup+')':' (SOAL NOMOR '+(S.cur+1)+')');
-  const petunjuk={PG_Kategori:'Beri tanda centang (\u2713) pada kolom Benar atau Salah untuk setiap pernyataan berikut:'};
+  const petunjuk={PG_Kompleks_MCMA:'Pilih semua jawaban yang tepat (boleh lebih dari satu).',PG_Kategori:'Beri tanda centang (\u2713) pada kolom Benar atau Salah untuk setiap pernyataan berikut:'};
   $('#qtype').textContent=petunjuk[bentuk]||'';
   const rb=$('#ragu');rb.setAttribute('aria-pressed',!!rg[q.id]);
   const box=$('#opts');box.innerHTML='';

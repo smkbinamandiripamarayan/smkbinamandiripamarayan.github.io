@@ -462,17 +462,19 @@ summary{cursor:pointer;font-weight:600;margin-top:12px}
               <div><label for="cjenis">Jenis dokumen</label><select id="cjenis"><option value="kartu">Kartu peserta</option><option value="hadir">Daftar hadir</option><option value="ba">Berita acara pelaksanaan</option></select></div>
               <div><label for="ckelas">Kelas</label><select id="ckelas"></select></div>
               <div data-cetak="hadir ba"><label for="cmapel">Mata pelajaran</label><select id="cmapel"></select></div>
+              <div data-cetak="kartu"><label for="csisi">Sisi kartu yang dicetak</label><select id="csisi"><option value="dua">Depan + belakang (cetak bolak-balik)</option><option value="depan">Depan saja</option><option value="belakang">Belakang (jadwal) saja</option></select></div>
               <div><label for="ctahun">Tahun pelajaran</label><input id="ctahun" placeholder="2026/2027"></div>
-              <div data-cetak="hadir ba"><label for="ctanggal">Tanggal (otomatis, bisa diubah)</label><input id="ctanggal" type="date"></div>
+              <div data-cetak="hadir ba kartu"><label for="ctanggal">Tanggal (otomatis, bisa diubah)</label><input id="ctanggal" type="date"></div>
               <div data-cetak="hadir ba"><label for="cmulai">Jam mulai</label><input id="cmulai" type="time"></div>
               <div data-cetak="hadir ba"><label for="cselesai">Jam selesai</label><input id="cselesai" type="time"></div>
               <div><label for="cruang">Ruang (boleh kosong)</label><input id="cruang"></div>
               <div><label for="csesi">Sesi (boleh kosong)</label><input id="csesi"></div>
-              <div data-cetak="hadir ba"><label for="ctempat">Tempat penandatanganan</label><input id="ctempat"></div>
+              <div data-cetak="hadir ba kartu"><label for="ctempat">Tempat penandatanganan</label><input id="ctempat"></div>
             </div>
           </div>
           <div class="box">
             <h2>Penandatangan</h2>
+            <p class="mut" data-cetak="kartu" style="margin-top:0">Kartu berukuran ID card 85,6 x 54 mm, 10 kartu per lembar A4. Sisi depan berisi foto dan data siswa; sisi belakang berisi jadwal ujian. Saat mencetak, pilih <b>cetak dua sisi (bolak-balik), balik di sisi panjang</b>, skala 100%, dan matikan "Header dan footer". Urutan halaman belakang sudah dibalik otomatis agar tepat di balik kartu depannya.</p>
             <p class="mut" style="margin-top:0">Nama dan NIP ini dipakai di kartu peserta, daftar hadir, dan berita acara. Tersimpan otomatis setelah menekan Cetak.</p>
             <div class="row">
               <div><label for="cproktor">Nama proktor</label><input id="cproktor"></div>
@@ -1289,7 +1291,7 @@ $('#msimpan').onclick=async()=>{
 /* ================= CETAK: kartu peserta, daftar hadir, berita acara ================= */
 let DATA_SISWA=[];
 const escH=v=>String(v==null?'':v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const CETAK_ISIAN=['ctahun','ctanggal','cmulai','cselesai','cruang','csesi','cpengawas','cnippengawas','cproktor','cnipproktor','ckepsek','cnipkepsek','ctempat'];
+const CETAK_ISIAN=['ctahun','csisi','ctanggal','cmulai','cselesai','cruang','csesi','cpengawas','cnippengawas','cproktor','cnipproktor','ckepsek','cnipkepsek','ctempat'];
 const hariIni=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
 function tahunPelajaran(){const d=new Date(),y=d.getFullYear();return d.getMonth()>=6?y+'/'+(y+1):(y-1)+'/'+y}
 function siapkanCetak(){
@@ -1453,36 +1455,46 @@ function jadwalKelas(kelas){
     .sort((a,b)=>(a.tanggal+a.mulai).localeCompare(b.tanggal+b.mulai));
 }
 function kartuPeserta(siswa,f){
-  const tk=tglIndo(f.ctanggal),jam=v=>String(v||'').replace(':','.');
-  const jd=new Map();siswa.forEach(x=>{const k=String(x.kelas||'').trim();if(!jd.has(k))jd.set(k,jadwalKelas(k))});
-  const rows=Math.max(0,...[...jd.values()].map(a=>a.length));
-  const h=rows?66+2.9*rows:60.8,perBaris=Math.max(1,Math.floor(288/(h+3))),perHal=perBaris*2;
-  const kartu=siswa.map(s=>{
-    const fo=FOTO[String(s.nis)],j=jd.get(String(s.kelas||'').trim())||[];
-    const tabelJ=j.length?'<div class="jd"><div class="jt">Jadwal ujian</div><table class="jtb">'+j.map(x=>{
-      const d=new Date(x.tanggal+'T00:00:00').toLocaleDateString('id-ID',{weekday:'short',day:'numeric',month:'short'});
-      return '<tr><td class="jh">'+escH(d)+'</td><td class="jj">'+(x.mulai?jam(x.mulai)+(x.selesai?'–'+jam(x.selesai):''):'')+'</td><td class="jm">'+escH(x.nama)+'</td></tr>'}).join('')+'</table></div>':'';
-    return '<div class="kartu">'+
-    '<div class="kh"><img src="'+new URL('logo-smk.png',location.href).href+'" alt=""><div class="kht"><b>KARTU PESERTA</b><div>Asesmen Sumatif Akhir Jenjang (ASAJ)</div><div>SMK Bina Mandiri Pamarayan · TP '+isi(f.ctahun,'.........')+'</div></div><img src="'+new URL('logo-banten.png',location.href).href+'" alt=""></div>'+
+  const tk=tglIndo(f.ctanggal),jam=v=>String(v||'').replace(':','.'),logo1=new URL('logo-smk.png',location.href).href,logo2=new URL('logo-banten.png',location.href).href;
+  const sisi=f.csisi||'dua',tahun=isi(f.ctahun,'.........');
+  const jd=new Map();siswa.forEach(x=>{const k=normKelas(x.kelas);if(!jd.has(k))jd.set(k,jadwalKelas(x.kelas))});
+  const depan=s=>{const fo=FOTO[String(s.nis)];return '<div class="kartu">'+
+    '<div class="kh"><img src="'+logo1+'" alt=""><div class="kht"><b>KARTU PESERTA ASAJ</b><div>SMK Bina Mandiri Pamarayan · TP '+tahun+'</div></div><img src="'+logo2+'" alt=""></div>'+
     '<div class="kb"><div class="foto'+(fo?' ada':'')+'">'+(fo?'<img src="'+fo+'" alt="">':'Pas foto<br>3 x 4')+'</div><table class="info">'+
-    '<tr><td>Nama</td><td>:</td><td><b>'+escH(s.nama)+'</b></td></tr>'+
+    '<tr><td>Nama</td><td>:</td><td><b class="nm">'+escH(s.nama)+'</b></td></tr>'+
     '<tr><td>NIS</td><td>:</td><td><b class="nis">'+escH(s.nis)+'</b></td></tr>'+
     '<tr><td>Kelas</td><td>:</td><td>'+escH(s.kelas||'-')+'</td></tr>'+
     '<tr><td>Ruang</td><td>:</td><td>'+isi(f.cruang,'..........')+'</td></tr>'+
     '<tr><td>Sesi</td><td>:</td><td>'+isi(f.csesi,'..........')+'</td></tr></table></div>'+
-    tabelJ+
-    '<div class="kbw"><div class="kn">Masuk aplikasi ujian dengan NIS di atas. Token diberikan pengawas di setiap mata pelajaran.</div>'+
-    '<div class="kt"><div class="tm">'+escH(f.ctempat||'Pamarayan')+', '+tk.tgl+'</div>Kepala Sekolah,<div class="sp"></div><b>'+isi(f.ckepsek,'(...............................)')+'</b></div></div>'+
-    '</div>'});
-  let body='';for(let i=0;i<kartu.length;i+=perHal)body+='<div class="hal grid">'+kartu.slice(i,i+perHal).join('')+'</div>';
+    '<div class="kbw"><div class="kn">Masuk aplikasi ujian dengan NIS di atas. Token diberikan pengawas di setiap mata pelajaran. Bawa kartu ini setiap ujian.</div>'+
+    '<div class="kt"><div class="tm">'+escH(f.ctempat||'Pamarayan')+', '+tk.tgl+'</div>Kepala Sekolah,<div class="sp"></div><b>'+isi(f.ckepsek,'(.....................)')+'</b></div></div></div>'};
+  const belakang=s=>{
+    const j=jd.get(normKelas(s.kelas))||[],pitch=Math.min(3.6,38.5/Math.max(j.length,1)),fs=Math.min(6.8,pitch*1.85).toFixed(2);
+    return '<div class="kartu bk"><div class="bh"><b>JADWAL UJIAN ASAJ</b> · TP '+tahun+'</div>'+
+    '<div class="bid"><b>'+escH(s.nama)+'</b> · '+escH(s.nis)+' · '+escH(s.kelas||'-')+'</div>'+
+    (j.length?'<table class="jtb" style="font-size:'+fs+'pt">'+j.map(x=>{
+      const d=new Date(x.tanggal+'T00:00:00').toLocaleDateString('id-ID',{weekday:'short',day:'numeric',month:'short'});
+      return '<tr style="height:'+pitch.toFixed(2)+'mm"><td class="jh">'+escH(d)+'</td><td class="jj">'+(x.mulai?jam(x.mulai)+(x.selesai?'–'+jam(x.selesai):''):'')+'</td><td class="jm">'+escH(x.nama)+'</td></tr>'}).join('')+'</table>'
+     :'<div class="kosong">Jadwal ujian belum tersedia.</div>')+'</div>'};
+  const adaJadwal=[...jd.values()].some(a=>a.length);
+  // Halaman belakang dibalik kiri-kanan per baris agar tepat di balik kartu depan saat dicetak bolak-balik (balik di sisi panjang).
+  const sheetBelakang=grp=>{const o=[];for(let i=0;i<grp.length;i+=2){o.push(grp[i+1]?belakang(grp[i+1]):'<div></div>');o.push(belakang(grp[i]))}return o.join('')};
+  let body='';
+  for(let i=0;i<siswa.length;i+=10){
+    const grp=siswa.slice(i,i+10);
+    if(sisi!=='belakang')body+='<div class="hal sheet">'+grp.map(depan).join('')+'</div>';
+    if(sisi==='belakang'||(sisi==='dua'&&adaJadwal))body+='<div class="hal sheet">'+sheetBelakang(grp)+'</div>';
+  }
   cetakHTML('Kartu Peserta',body,
-    '@page{size:A4;margin:6mm 12mm}.grid{display:grid;grid-template-columns:1fr 1fr;gap:3mm 4mm;align-content:start}.kartu{border:1.5px solid #000;padding:2.5mm 3mm;height:'+h.toFixed(1)+'mm;overflow:hidden;font-size:8.5pt;display:flex;flex-direction:column;page-break-inside:avoid;break-inside:avoid}'+
-    '.kh{display:flex;gap:6px;align-items:center;border-bottom:1px solid #000;padding-bottom:1mm;line-height:1.15}.kh img{width:34px;height:34px;object-fit:contain}.kht{flex:1;text-align:center}.kh b{font-size:10.5pt}'+
-    '.kb{display:flex;gap:3mm;margin-top:1.2mm}.foto{flex:none;width:18mm;height:24mm;border:1px dashed #666;display:grid;place-items:center;text-align:center;font-size:7pt;color:#666;overflow:hidden}.foto.ada{border:1px solid #000}.foto img{width:100%;height:100%;object-fit:cover;display:block}'+
-    '.kartu table{font-size:9pt}.kb .info td{padding:0 2px;line-height:1.3}.nis{font-size:10.5pt;letter-spacing:.5px}'+
-    '.jd{margin-top:1.2mm}.jt{font-size:6.8pt;font-weight:700;line-height:1.15;margin-bottom:.4mm}.jtb{border-collapse:collapse;width:100%}.jtb{table-layout:auto}.jtb td{border:.5px solid #666;padding:0 1.5mm;font-size:6.2pt;line-height:1.15;height:2.85mm;vertical-align:middle;white-space:nowrap}.jtb td.jh,.jtb td.jj{width:1%}.jtb td.jm{max-width:0;overflow:hidden;text-overflow:ellipsis}'+
-    '.kbw{display:flex;justify-content:space-between;align-items:flex-end;gap:3mm;margin-top:auto;padding-top:.5mm}.kn{flex:1;font-size:6.8pt;font-style:italic;line-height:1.2}'+
-    '.kt{flex:none;text-align:left;font-size:7.5pt;line-height:1.25}.kt .tm{white-space:nowrap}.kt .sp{height:5mm}');
+    '@page{size:A4;margin:0}.sheet{width:210mm;height:295mm;padding:9.5mm 0 0 17.4mm;display:grid;grid-template-columns:85.6mm 85.6mm;grid-auto-rows:54mm;gap:2mm 4mm;align-content:start}'+
+    '.kartu{width:85.6mm;height:54mm;border:.3mm solid #000;padding:2mm 2.5mm;overflow:hidden;font-size:6.5pt;display:flex;flex-direction:column;line-height:1.2}'+
+    '.kh{display:flex;gap:2mm;align-items:center;border-bottom:.25mm solid #000;padding-bottom:1mm}.kh img{width:8mm;height:8mm;object-fit:contain}.kht{flex:1;text-align:center;line-height:1.25}.kht b{font-size:9pt;display:block}.kht div{font-size:6.3pt}'+
+    '.kb{display:flex;gap:2.5mm;margin-top:1.2mm}.foto{flex:none;width:18mm;height:24mm;border:.25mm dashed #666;display:grid;place-items:center;text-align:center;font-size:6.5pt;color:#666;overflow:hidden}.foto.ada{border:.25mm solid #000}.foto img{width:100%;height:100%;object-fit:cover;display:block}'+
+    '.kb table.info{font-size:7.3pt;width:auto;flex:1}.kb .info td{padding:0 1px;line-height:1.3;vertical-align:top}.kb .info td:first-child{white-space:nowrap;width:9mm}.kb .info td:nth-child(2){width:2mm}.nm{font-size:7.8pt}.nis{font-size:9pt;letter-spacing:.3px}'+
+    '.kbw{display:flex;justify-content:space-between;align-items:flex-end;gap:2.5mm;margin-top:auto}.kn{flex:1;font-size:5.6pt;font-style:italic;line-height:1.2}'+
+    '.kt{flex:none;text-align:left;font-size:6.3pt;line-height:1.2}.kt .tm{white-space:nowrap}.kt .sp{height:3.6mm}'+
+    '.bh{font-size:7.5pt;text-align:center;border-bottom:.25mm solid #000;padding-bottom:.8mm}.bid{font-size:6.8pt;text-align:center;margin:.8mm 0 .8mm}'+
+    '.jtb{border-collapse:collapse;width:100%}.jtb td{border:.2mm solid #666;padding:0 1.2mm;vertical-align:middle;line-height:1.1;white-space:nowrap}.jtb td.jh,.jtb td.jj{width:1%}.jtb td.jm{max-width:0;overflow:hidden;text-overflow:ellipsis}.kosong{margin:auto;font-style:italic;color:#444}');
 }
 function daftarHadir(per,m,f){
   const t=tglIndo(f.ctanggal);

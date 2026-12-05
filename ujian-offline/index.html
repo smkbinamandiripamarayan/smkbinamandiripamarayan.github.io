@@ -1442,11 +1442,12 @@ $('#fmulti').onchange=async e=>{
 };
 
 /* ================= KARTU PESERTA (foto + jadwal ujian) ================= */
+const normKelas=v=>String(v||'').replace(/\s+/g,' ').trim().toLowerCase();
 function jadwalKelas(kelas){
-  const k=String(kelas||'').trim().toLowerCase();
+  const k=normKelas(kelas);
   return MP.filter(m=>{
     const x=JADWAL[String(m.id)];if(!x||!x.tanggal)return false;
-    const mk=String(m.kelas||'').split(/[,;]/).map(a=>a.trim().toLowerCase()).filter(Boolean);
+    const mk=String(m.kelas||'').split(/[,;]/).map(normKelas).filter(Boolean);
     return !mk.length||mk.includes(k);
   }).map(m=>{const x=JADWAL[String(m.id)];return{nama:m.nama,tanggal:x.tanggal,mulai:x.jam_mulai||'',selesai:x.jam_selesai||tambahMenit(x.jam_mulai,m.durasi)}})
     .sort((a,b)=>(a.tanggal+a.mulai).localeCompare(b.tanggal+b.mulai));
@@ -1455,12 +1456,12 @@ function kartuPeserta(siswa,f){
   const tk=tglIndo(f.ctanggal),jam=v=>String(v||'').replace(':','.');
   const jd=new Map();siswa.forEach(x=>{const k=String(x.kelas||'').trim();if(!jd.has(k))jd.set(k,jadwalKelas(k))});
   const rows=Math.max(0,...[...jd.values()].map(a=>a.length));
-  const h=65+(rows?6+3.3*rows:0),perBaris=Math.max(1,Math.floor(276/(h+4))),perHal=perBaris*2;
+  const h=rows?66+2.9*rows:60.8,perBaris=Math.max(1,Math.floor(288/(h+3))),perHal=perBaris*2;
   const kartu=siswa.map(s=>{
     const fo=FOTO[String(s.nis)],j=jd.get(String(s.kelas||'').trim())||[];
     const tabelJ=j.length?'<div class="jd"><div class="jt">Jadwal ujian</div><table class="jtb">'+j.map(x=>{
       const d=new Date(x.tanggal+'T00:00:00').toLocaleDateString('id-ID',{weekday:'short',day:'numeric',month:'short'});
-      return '<tr><td class="jh">'+escH(d)+'</td><td class="jj">'+(x.mulai?jam(x.mulai)+(x.selesai?'–'+jam(x.selesai):''):'')+'</td><td>'+escH(x.nama)+'</td></tr>'}).join('')+'</table></div>':'';
+      return '<tr><td class="jh">'+escH(d)+'</td><td class="jj">'+(x.mulai?jam(x.mulai)+(x.selesai?'–'+jam(x.selesai):''):'')+'</td><td class="jm">'+escH(x.nama)+'</td></tr>'}).join('')+'</table></div>':'';
     return '<div class="kartu">'+
     '<div class="kh"><img src="'+new URL('logo-smk.png',location.href).href+'" alt=""><div class="kht"><b>KARTU PESERTA</b><div>Asesmen Sumatif Akhir Jenjang (ASAJ)</div><div>SMK Bina Mandiri Pamarayan · TP '+isi(f.ctahun,'.........')+'</div></div><img src="'+new URL('logo-banten.png',location.href).href+'" alt=""></div>'+
     '<div class="kb"><div class="foto'+(fo?' ada':'')+'">'+(fo?'<img src="'+fo+'" alt="">':'Pas foto<br>3 x 4')+'</div><table class="info">'+
@@ -1475,13 +1476,13 @@ function kartuPeserta(siswa,f){
     '</div>'});
   let body='';for(let i=0;i<kartu.length;i+=perHal)body+='<div class="hal grid">'+kartu.slice(i,i+perHal).join('')+'</div>';
   cetakHTML('Kartu Peserta',body,
-    '.grid{display:grid;grid-template-columns:1fr 1fr;gap:4mm;align-content:start}.kartu{border:1.5px solid #000;padding:3mm;height:'+h.toFixed(1)+'mm;overflow:hidden;font-size:8.5pt;display:flex;flex-direction:column;page-break-inside:avoid;break-inside:avoid}'+
-    '.kh{display:flex;gap:6px;align-items:center;border-bottom:1px solid #000;padding-bottom:2mm;line-height:1.25}.kh img{width:34px;height:34px;object-fit:contain}.kht{flex:1;text-align:center}.kh b{font-size:10.5pt}'+
-    '.kb{display:flex;gap:3mm;margin-top:2mm}.foto{flex:none;width:18mm;height:24mm;border:1px dashed #666;display:grid;place-items:center;text-align:center;font-size:7pt;color:#666;overflow:hidden}.foto.ada{border:1px solid #000}.foto img{width:100%;height:100%;object-fit:cover;display:block}'+
+    '@page{size:A4;margin:6mm 12mm}.grid{display:grid;grid-template-columns:1fr 1fr;gap:3mm 4mm;align-content:start}.kartu{border:1.5px solid #000;padding:2.5mm 3mm;height:'+h.toFixed(1)+'mm;overflow:hidden;font-size:8.5pt;display:flex;flex-direction:column;page-break-inside:avoid;break-inside:avoid}'+
+    '.kh{display:flex;gap:6px;align-items:center;border-bottom:1px solid #000;padding-bottom:1mm;line-height:1.15}.kh img{width:34px;height:34px;object-fit:contain}.kht{flex:1;text-align:center}.kh b{font-size:10.5pt}'+
+    '.kb{display:flex;gap:3mm;margin-top:1.2mm}.foto{flex:none;width:18mm;height:24mm;border:1px dashed #666;display:grid;place-items:center;text-align:center;font-size:7pt;color:#666;overflow:hidden}.foto.ada{border:1px solid #000}.foto img{width:100%;height:100%;object-fit:cover;display:block}'+
     '.kartu table{font-size:9pt}.kb .info td{padding:0 2px;line-height:1.3}.nis{font-size:10.5pt;letter-spacing:.5px}'+
-    '.jd{margin-top:2mm}.jt{font-size:7pt;font-weight:700;line-height:1.2;margin-bottom:.6mm}.jtb{border-collapse:collapse;width:100%}.jtb td{border:.5px solid #666;padding:0 1.5mm;font-size:6.6pt;line-height:1.25;height:3.3mm;vertical-align:middle}.jtb td.jh,.jtb td.jj{white-space:nowrap;width:1%}'+
-    '.kbw{display:flex;justify-content:space-between;align-items:flex-end;gap:3mm;margin-top:auto;padding-top:1.5mm}.kn{flex:1;font-size:7pt;font-style:italic;line-height:1.25}'+
-    '.kt{flex:none;text-align:left;font-size:8pt;line-height:1.3}.kt .tm{white-space:nowrap}.kt .sp{height:7mm}');
+    '.jd{margin-top:1.2mm}.jt{font-size:6.8pt;font-weight:700;line-height:1.15;margin-bottom:.4mm}.jtb{border-collapse:collapse;width:100%}.jtb{table-layout:auto}.jtb td{border:.5px solid #666;padding:0 1.5mm;font-size:6.2pt;line-height:1.15;height:2.85mm;vertical-align:middle;white-space:nowrap}.jtb td.jh,.jtb td.jj{width:1%}.jtb td.jm{max-width:0;overflow:hidden;text-overflow:ellipsis}'+
+    '.kbw{display:flex;justify-content:space-between;align-items:flex-end;gap:3mm;margin-top:auto;padding-top:.5mm}.kn{flex:1;font-size:6.8pt;font-style:italic;line-height:1.2}'+
+    '.kt{flex:none;text-align:left;font-size:7.5pt;line-height:1.25}.kt .tm{white-space:nowrap}.kt .sp{height:5mm}');
 }
 function daftarHadir(per,m,f){
   const t=tglIndo(f.ctanggal);
@@ -1521,7 +1522,12 @@ $('#cbuat').onclick=async()=>{
   if(jenis==='kartu'){
     msg('#cm','Menyiapkan foto dan jadwal...');
     await Promise.all([ambilJadwal(),ambilFoto()]);
-    msg('#cm',FOTO_OK?'':'Kartu dicetak tanpa foto. '+pesanFotoServer(),FOTO_OK?undefined:0);
+    const adaJ=MP.filter(m=>JADWAL[String(m.id)]&&JADWAL[String(m.id)].tanggal),klsSiswa=[...new Set(siswa.map(x=>String(x.kelas||'').trim()))];
+    const cocokJ=klsSiswa.some(k=>jadwalKelas(k).length);
+    let info=FOTO_OK?'':'Kartu dicetak tanpa foto. '+pesanFotoServer();
+    if(!adaJ.length)info+=(info?' ':'')+'Jadwal belum tampil di kartu karena belum ada mata pelajaran yang diisi tanggal ujiannya. Isi di menu Mata pelajaran (tombol Ubah) lalu Simpan.'+(JADWAL_SERVER?'':' Jadwal juga belum tersimpan di server: jalankan MIGRASI-JADWAL-UJIAN.sql.');
+    else if(!cocokJ)info+=(info?' ':'')+'Jadwal belum tampil karena kelas mata pelajaran ('+[...new Set(adaJ.map(m=>m.kelas||'(kosong)'))].join(', ')+') tidak sama dengan kelas siswa ('+klsSiswa.join(', ')+'). Samakan penulisan kelasnya di menu Mata pelajaran.';
+    msg('#cm',info,info?0:undefined);
     return kartuPeserta(siswa,f);
   }
   const m=MP.find(x=>String(x.id)===$('#cmapel').value);

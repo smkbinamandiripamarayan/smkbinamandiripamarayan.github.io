@@ -684,40 +684,57 @@ async function sha256hex(t){
   return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('');
 }
 const soalLengkap=q=>q&&String(q.t||'').trim()&&Array.isArray(q.o)&&q.o.length>=2&&q.o.every(v=>String(v||'').trim());
+// Unduh semua soal mapel aktif. Mengembalikan '' bila berhasil, atau teks kesalahan.
+// Sekaligus menyamakan catatan "sudah selesai" di HP dengan server: mapel yang kembali muncul
+// dari server berarti hasilnya belum ada (misalnya sudah direset admin), jadi boleh dikerjakan lagi.
+async function unduhBank(nis){
+  if(!navigator.onLine)return 'Internet belum menyala. Nyalakan data atau wifi untuk mengunduh soal.';
+  if(BK&&String(BK.nis)!==nis&&sesiTertunda().length)return 'HP ini masih menyimpan jawaban siswa lain yang belum terkirim.';
+  let j;
+  try{j=await rpc('uo_ambil_semua_soal',{p_nis:nis})}catch(e){return 'Gagal mengunduh soal. Periksa koneksi internet lalu coba lagi.'}
+  if(!j||!j.ok){
+    const msg=(j&&(j.error||j.message))||'';
+    return /uo_ambil_semua_soal|function/i.test(msg)&&!j.error?'Server belum diperbarui. Minta admin menjalankan MIGRASI-UNDUH-SEMUA-SOAL.sql.':(msg||'Gagal mengunduh soal.');
+  }
+  if(!Array.isArray(j.mapel)||!j.mapel.length)return 'Belum ada ujian aktif untuk kelasmu, atau semua ujian sudah kamu kerjakan. Hubungi pengawas.';
+  const semua=j.mapel.map(x=>({id:x.konfig.id,ujian:x.konfig.ujian,kelas:x.konfig.kelas,durasiMenit:x.konfig.durasiMenit,hash:x.konfig.tokenHash,soal:(x.soal||[]).map(normalisasiSoal)}));
+  const baik=semua.filter(m=>m.soal.length&&m.soal.every(soalLengkap)),rusak=semua.filter(m=>!baik.includes(m));
+  if(!baik.length)return 'Soal diterima tetapi format teks/pilihannya tidak lengkap. Hubungi admin.';
+  const nisBaru=String(j.siswa.nis),gabung=baik.slice();
+  // Pertahankan mapel lama yang masih punya sesi berjalan / jawaban belum terkirim agar tidak hilang.
+  if(BK&&String(BK.nis)===nisBaru)(BK.mapel||[]).forEach(m=>{
+    if(gabung.some(x=>String(x.id)===String(m.id)))return;
+    const x=ld('ujian:s:'+m.id);if(x&&!x.dikirim)gabung.push(m);
+  });
+  const nb={nis:nisBaru,siswa:j.siswa,waktu:Date.now(),mapel:gabung};
+  sv('ujian:bank',nb);
+  const cek=ld('ujian:bank');
+  if(!cek||!Array.isArray(cek.mapel)||cek.mapel.length!==gabung.length)return 'Penyimpanan HP penuh, soal tidak tersimpan. Kosongkan ruang HP lalu coba lagi.';
+  // Sinkron catatan selesai: mapel yang diberikan server belum punya hasil -> hapus tanda selesai + sisa sesi terkirim.
+  const kembali=baik.map(m=>nisBaru+'|'+m.id);
+  sv('ujian:selesai',daftarSelesai().filter(k=>!kembali.includes(k)));
+  baik.forEach(m=>{const x=ld('ujian:s:'+m.id);if(x&&x.dikirim){try{localStorage.removeItem('ujian:s:'+m.id)}catch(e){}}});
+  BK=cek;isiMapel();
+  return rusak.length?'Dilewati karena format soal tidak lengkap: '+rusak.map(m=>m.ujian).join(', ')+'. Hubungi admin.':'';
+}
 $('#unduhSemua').onclick=async()=>{
   const nis=$('#nis').value.trim(),err=m=>$('#err').textContent=m,btn=$('#unduhSemua');
   if(!nis)return err('Isi NIS dulu.');
-  if(!navigator.onLine)return err('Internet belum menyala. Nyalakan data atau wifi untuk mengunduh soal.');
-  if(BK&&String(BK.nis)!==nis&&sesiTertunda().length)return err('HP ini masih menyimpan jawaban siswa lain yang belum terkirim.');
   btn.disabled=true;err('Mengunduh soal...');
-  try{
-    const j=await rpc('uo_ambil_semua_soal',{p_nis:nis});
-    if(!j||!j.ok){
-      const msg=(j&&(j.error||j.message))||'';
-      err(/uo_ambil_semua_soal|function/i.test(msg)&&!j.error?'Server belum diperbarui. Minta admin menjalankan MIGRASI-UNDUH-SEMUA-SOAL.sql.':(msg||'Gagal mengunduh soal.'));
-    }else if(!Array.isArray(j.mapel)||!j.mapel.length){
-      err('Belum ada ujian aktif untuk kelasmu, atau semua ujian sudah kamu kerjakan. Hubungi pengawas.');
-    }else{
-      const semua=j.mapel.map(x=>({id:x.konfig.id,ujian:x.konfig.ujian,kelas:x.konfig.kelas,durasiMenit:x.konfig.durasiMenit,hash:x.konfig.tokenHash,soal:(x.soal||[]).map(normalisasiSoal)}));
-      const baik=semua.filter(m=>m.soal.length&&m.soal.every(soalLengkap)),rusak=semua.filter(m=>!baik.includes(m));
-      if(!baik.length){err('Soal diterima tetapi format teks/pilihannya tidak lengkap. Hubungi admin.');}
-      else{
-        const nb={nis:String(j.siswa.nis),siswa:j.siswa,waktu:Date.now(),mapel:baik};
-        sv('ujian:bank',nb);
-        const cek=ld('ujian:bank');
-        if(!cek||!Array.isArray(cek.mapel)||cek.mapel.length!==baik.length){err('Penyimpanan HP penuh, soal tidak tersimpan. Kosongkan ruang HP lalu coba lagi.');}
-        else{
-          BK=cek;isiMapel();
-          err(rusak.length?'Dilewati karena format soal tidak lengkap: '+rusak.map(m=>m.ujian).join(', ')+'. Hubungi admin.':'');
-        }
-      }
-    }
-  }catch(e){err('Gagal mengunduh soal. Periksa koneksi internet lalu coba lagi.')}
+  err(await unduhBank(nis));
   btn.disabled=false;
 };
 async function mulaiDariBank(ent,nis,tok,err){
   if(String(BK.nis)!==nis)return err('NIS tidak sama dengan NIS yang dipakai saat mengunduh soal di HP ini.');
-  if(sudahSelesai(nis,ent.id))return err('Ujian mata pelajaran ini sudah selesai dikerjakan di HP ini.');
+  if(sudahSelesai(nis,ent.id)){
+    // Mungkin hasilnya sudah direset admin. Jika ada internet, cocokkan dengan server.
+    if(!navigator.onLine)return err('Mapel ini tercatat sudah selesai di HP. Jika admin sudah mereset hasilnya, nyalakan internet lalu tekan Mulai ujian lagi (atau Unduh semua soal).');
+    err('Memeriksa status ujian ke server...');
+    const e2=await unduhBank(nis);
+    const baru=BK&&Array.isArray(BK.mapel)?BK.mapel.find(x=>String(x.id)===String(ent.id)):null;
+    if(!baru||sudahSelesai(nis,ent.id))return err(e2||'Ujian mata pelajaran ini sudah selesai dikerjakan dan nilainya sudah tersimpan di server.');
+    ent=baru;err('');
+  }
   if(!(window.crypto&&crypto.subtle))return err('Browser tidak bisa mengecek token. Buka aplikasi lewat alamat https.');
   if(await sha256hex(tok)!==String(ent.hash||''))return err('Token salah.');
   if(S&&S.status==='ujian'&&!S.dikirim&&String(S.mapelId)!==String(ent.id))return err('Masih ada ujian lain yang sedang berjalan. Selesaikan dulu.');

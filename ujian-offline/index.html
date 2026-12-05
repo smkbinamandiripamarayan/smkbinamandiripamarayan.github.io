@@ -1500,7 +1500,8 @@ function daftarHadir(per,m,f){
   const t=tglIndo(f.ctanggal),PER=20;
   const halaman=[];
   per.forEach(([kelas,siswa])=>{for(let i=0;i<siswa.length;i+=PER)halaman.push([kelas,siswa.slice(i,i+PER),i])});
-  const body=halaman.map(([kelas,siswa,awal])=>'<div class="hal">'+kopSurat('DAFTAR HADIR PESERTA','Asesmen Sumatif Akhir Jenjang (ASAJ) · Tahun Pelajaran '+isi(f.ctahun,'.........'))+
+  const foot='<div class="pf">'+escH(new Date().toLocaleString('en-US',{dateStyle:'short',timeStyle:'short'})+'   Daftar Hadir '+m.nama)+'</div>';
+  const body=foot+halaman.map(([kelas,siswa,awal])=>'<div class="hal">'+kopSurat('DAFTAR HADIR PESERTA','Asesmen Sumatif Akhir Jenjang (ASAJ) · Tahun Pelajaran '+isi(f.ctahun,'.........'))+
     '<table class="info" style="width:auto;margin-bottom:8px"><tr><td>Mata pelajaran</td><td>:</td><td><b>'+escH(m.nama)+'</b></td></tr><tr><td>Kelas</td><td>:</td><td>'+escH(kelas)+'</td></tr>'+
     '<tr><td>Hari / tanggal</td><td>:</td><td>'+t.hari+', '+t.tgl+'</td></tr><tr><td>Waktu</td><td>:</td><td>'+isi(f.cmulai,'.......')+' – '+isi(f.cselesai,'.......')+' WIB</td></tr>'+
     '<tr><td>Ruang / sesi</td><td>:</td><td>'+isi(f.cruang,'.......')+' / '+isi(f.csesi,'.......')+'</td></tr></table>'+
@@ -1513,7 +1514,7 @@ function daftarHadir(per,m,f){
     '<div class="tc"><div class="jb">Pengawas</div><div class="sp"></div><div>( '+(f.cpengawas?'<u>'+escH(f.cpengawas)+'</u>':'&nbsp;'.repeat(28))+' )</div><div>NIP. '+isi(f.cnippengawas,'.........................')+'</div></div></div></div>'+
     '</div>').join('');
   cetakHTML('Daftar Hadir '+m.nama,body,
-    '.dh th,.dh td{border:1px solid #000;padding:0 4px;font-size:9pt;height:7mm}.dh th{text-align:center;font-weight:700}.dh .c{text-align:center}.dh .tt{vertical-align:top}'+
+    '@page{margin:0}.hal{padding:12mm}.pf{position:fixed;left:12mm;bottom:7mm;font-size:8pt}.dh th,.dh td{border:1px solid #000;padding:0 4px;font-size:9pt;height:7mm}.dh th{text-align:center;font-weight:700}.dh .c{text-align:center}.dh .tt{vertical-align:top}'+
     '.ket{margin-top:6px;font-size:7.5pt;line-height:1.35}.ket ol{margin:1px 0 0;padding-left:14px}'+
     '.ft{display:flex;justify-content:space-between;align-items:flex-start;margin-top:8px;page-break-inside:avoid;break-inside:avoid}'+
     '.jm{border:1px solid #000;padding:3px 6px;font-size:7.5pt}.jm td{padding:1px 4px}.jm td:first-child{white-space:nowrap}'+

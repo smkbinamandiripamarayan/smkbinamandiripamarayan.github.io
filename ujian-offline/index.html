@@ -544,7 +544,9 @@ summary{cursor:pointer;font-weight:600;margin-top:12px}
 const $=s=>document.querySelector(s),L='ABCDE';
 const ld=k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}};
 const sv=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
-function show(id){document.querySelectorAll('section').forEach(s=>s.classList.toggle('on',s.id===id));scrollTo(0,0)}
+// Ingat halaman terakhir agar setelah refresh tetap di halaman yang sama (hanya untuk tab ini).
+const ss={get:k=>{try{return JSON.parse(sessionStorage.getItem(k))}catch(e){return null}},set:(k,v)=>{try{v==null?sessionStorage.removeItem(k):sessionStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+function show(id){document.querySelectorAll('section').forEach(s=>s.classList.toggle('on',s.id===id));scrollTo(0,0);ss.set('uo:hal',id)}
 document.querySelectorAll('[data-home]').forEach(b=>b.onclick=()=>show('home'));
 
 function rng(seed){let h=1779033703^seed.length;for(let i=0;i<seed.length;i++){h=Math.imul(h^seed.charCodeAt(i),3432918353);h=h<<13|h>>>19}let a=h;return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
@@ -1063,6 +1065,7 @@ const msg=(sel,t,ok)=>{const e=$(sel);e.className='msg'+(ok===1?' ok':ok===0?' b
 let PW='',PERAN='',MP=[],EDIT=null,SISWA=[];
 
 function halaman(n){
+  ss.set('uo:gpg',n);
   document.querySelectorAll('#guru .pg').forEach(e=>e.classList.toggle('on',e.dataset.pg===n));
   document.querySelectorAll('#guru .gnav button').forEach(b=>b.classList.toggle('on',b.dataset.pg===n));
   if(n==='dash')dash();
@@ -1130,22 +1133,28 @@ $('#aktifMuat').onclick=muatPesertaAktif;
 setInterval(()=>{if(PERAN==='admin'&&$('#guru').classList.contains('on')&&document.querySelector('#guru .pg[data-pg="aktif"]')?.classList.contains('on'))muatPesertaAktif()},10000);
 
 let USER='';
-$('#masuk').onclick=async()=>{
-  const pw=$('#gpw').value,user=$('#guser').value.trim();
-  if(!pw)return msg('#lm','Isi password.',0);
-  if(user&&!/^[a-zA-Z0-9._-]{3,40}$/.test(user))return msg('#lm','Username hanya boleh berisi huruf, angka, titik, garis bawah, atau tanda hubung (3–40 karakter).',0);
+async function masukGuru(user,pw,hal){
   msg('#lm','Memeriksa...');
   const j=await api('uo_cek_login_akun',{p_username:user,p_password:pw});
-  if(!j.ok)return msg('#lm',pesanErr(j),0);
+  if(!j.ok){ss.set('uo:gauth',null);return msg('#lm',pesanErr(j),0)}
   PW=pw;USER=user;PERAN=j.peran;msg('#lm','');
+  // Disimpan di sessionStorage: bertahan saat refresh, hilang saat tab/browser ditutup atau tekan Keluar.
+  ss.set('uo:gauth',{u:user,p:pw});
   $('#gLogin').style.display='none';$('#gPanel').style.display='block';
   $('#who').textContent=PERAN==='admin'?'Admin':('Guru · '+(j.nama||user));
   document.querySelectorAll('[data-peran=admin]').forEach(e=>e.style.display=PERAN==='admin'?'':'none');
   await muatMapel();
   if(PERAN==='admin'){await muatSiswa();await muatAkunGuru()}
-  halaman('dash');
+  const b=hal&&document.querySelector('#guru .gnav button[data-pg="'+hal+'"]');
+  halaman(b&&b.style.display!=='none'?hal:'dash');
+}
+$('#masuk').onclick=()=>{
+  const pw=$('#gpw').value,user=$('#guser').value.trim();
+  if(!pw)return msg('#lm','Isi password.',0);
+  if(user&&!/^[a-zA-Z0-9._-]{3,40}$/.test(user))return msg('#lm','Username hanya boleh berisi huruf, angka, titik, garis bawah, atau tanda hubung (3–40 karakter).',0);
+  masukGuru(user,pw,'dash');
 };
-$('#keluar').onclick=()=>{PW='';USER='';PERAN='';MP=[];SISWATOT=0;$('#gpw').value='';$('#guser').value='';$('#gPanel').style.display='none';$('#gLogin').style.display='block'};
+$('#keluar').onclick=()=>{ss.set('uo:gauth',null);ss.set('uo:gpg',null);PW='';USER='';PERAN='';MP=[];SISWATOT=0;$('#gpw').value='';$('#guser').value='';$('#gPanel').style.display='none';$('#gLogin').style.display='block'};
 
 function isiPilih(sel,semua){
   const el=$(sel),cur=el.value;el.innerHTML='';
@@ -1345,6 +1354,16 @@ $('#psimpan').onclick=async()=>{
 
 /* ===== mulai ===== */
 if(S&&PAKET){if(paketSiap()){save();route();trySend()}else{$('#nis').value=S.nis||'';show('login');}}
+else{
+  // Kembalikan halaman terakhir sebelum refresh.
+  const hal=ss.get('uo:hal');
+  if(hal==='login'){route();muatDaftar()}
+  else if(hal==='guru'){
+    show('guru');
+    const a=ss.get('uo:gauth');
+    if(a&&a.p){$('#guser').value=a.u||'';masukGuru(a.u||'',a.p,ss.get('uo:gpg')||'dash')}
+  }
+}
 isiMapel();
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 </script>

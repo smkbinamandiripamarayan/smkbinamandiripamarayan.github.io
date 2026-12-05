@@ -982,9 +982,15 @@ fontPas();
 $('#prev').onclick=()=>{S.cur--;save();render();scrollTo(0,0)};
 $('#next').onclick=()=>{
   if(S.cur<PAKET.soal.length-1){S.cur++;save();render();scrollTo(0,0);return}
-  const k=PAKET.soal.length-Object.keys(S.jawab).length,r=Object.values(S.ragu||{}).filter(Boolean).length;
-  const t=[];if(k)t.push(k+' soal belum dijawab');if(r)t.push(r+' soal masih ragu-ragu');
-  if(confirm(t.length?'Masih ada '+t.join(' dan ')+'. Selesaikan ujian?':'Selesaikan ujian dan kunci jawaban?'))finish();
+  // Semua soal wajib dijawab dulu sebelum ujian boleh diselesaikan.
+  const od=order(),kosong=[];
+  od.forEach((si,i)=>{if(!sudahDijawab(PAKET.soal[si]))kosong.push(i+1)});
+  if(kosong.length){
+    alert('Belum bisa menyelesaikan ujian!\n\nMasih ada '+kosong.length+' soal yang belum dijawab:\nNo. '+kosong.join(', ')+'\n\nJawab semua soal terlebih dahulu.');
+    S.cur=kosong[0]-1;save();render();scrollTo(0,0);return;
+  }
+  const r=Object.values(S.ragu||{}).filter(Boolean).length;
+  if(confirm(r?'Masih ada '+r+' soal ditandai ragu-ragu. Selesaikan ujian?':'Selesaikan ujian dan kunci jawaban?'))finish();
 };
 $('#daf').onclick=()=>$('#xp').classList.toggle('on');
 

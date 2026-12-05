@@ -1096,7 +1096,8 @@ async function muatPesertaAktif(){
   info.textContent='Memuat peserta aktif...';
   const j=await api('uo_admin_daftar_peserta_aktif',{p_password:PW});
   if(!j.ok){info.textContent=pesanErr(j);tw.innerHTML='';return}
-  pesertaAktif=Array.isArray(j.peserta)?j.peserta:[];tw.innerHTML='';
+  // Siswa yang sudah direset Admin tidak ditampilkan lagi (reset tetap dijalankan di HP saat online).
+  pesertaAktif=(Array.isArray(j.peserta)?j.peserta:[]).filter(r=>!r.reset_diminta);tw.innerHTML='';
   // Server lama (sebelum MIGRASI-SISWA-LOGIN-OFFLINE.sql) tidak mengirim kolom 'online' dan hanya mengirim yang online.
   const isOnline=r=>r.online===undefined?true:!!r.online;
   const sekarang=j.sekarang?new Date(j.sekarang).getTime():Date.now();
@@ -1116,13 +1117,13 @@ async function muatPesertaAktif(){
     tr.insertCell().textContent=status;
     [(Number(r.jumlah_dijawab)||0)+' dijawab · soal '+(Number(r.soal_terakhir)||1),r.waktu_akhir?new Date(r.waktu_akhir).toLocaleTimeString('id-ID'):'-'].forEach(v=>tr.insertCell().textContent=v);
     const td=tr.insertCell(),b=document.createElement('button');b.className='btn alt';b.textContent='Reset peserta';b.title='Akhiri sesi peserta dan kembalikan ke halaman login';
-    if(r.reset_diminta){b.disabled=true;b.textContent='Reset diminta'}
     b.onclick=async()=>{
       if(!confirm('Reset sesi '+r.nama+' ('+r.nis+') pada '+r.mapel+'? Siswa akan diarahkan kembali ke halaman login saat HP terhubung. Data nilai yang sudah tersimpan tidak dihapus.'))return;
       b.disabled=true;b.textContent='Memproses...';
       const z=await api('uo_admin_reset_peserta_aktif',{p_password:PW,p_mapel_id:Number(r.mapel_id),p_nis:r.nis});
       if(!z.ok){alert(pesanErr(z));b.disabled=false;b.textContent='Reset peserta';return}
-      alert('Permintaan reset dikirim. HP siswa akan kembali ke halaman login saat tersambung ke internet.');await muatPesertaAktif();
+      tr.remove();await muatPesertaAktif();
+      info.textContent='Reset '+r.nama+' berhasil. '+info.textContent;
     };
     td.append(b);
   });

@@ -112,9 +112,10 @@ summary{cursor:pointer;font-weight:600;margin-top:12px}
 /* ===== Tampilan peserta (gaya ANBK, modern) ===== */
 .hero{background:linear-gradient(135deg,#082F7A 0%,#1D63D8 60%,#2E8BEA 100%);color:#fff}
 .brandrow{display:flex;align-items:center;gap:12px}
-.logo{flex:none;width:44px;height:44px;border-radius:12px;background:rgba(255,255,255,.18);display:grid;place-items:center}
+.logo{flex:none;width:72px;height:72px;display:grid;place-items:center}.logo img{width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 2px 4px rgba(0,0,0,.25))}
 .logo svg{width:26px;height:26px;stroke:#fff;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-.brandrow b{display:block;font-size:1.05rem;line-height:1.2}.brandrow span{font-size:.8rem;opacity:.85}
+.brandrow{gap:14px}.brandrow b{display:block;font-size:1.5rem;line-height:1.2}.brandrow span{font-size:1.05rem;opacity:.9}
+@media(max-width:600px){.logo{width:60px;height:60px}.brandrow b{font-size:1.25rem}.brandrow span{font-size:.95rem}}
 #home{min-height:100vh;background:var(--bg)}
 #home .hero{padding:calc(22px + env(safe-area-inset-top)) 20px 70px}
 #home .hero h1{font-size:1.9rem;margin:26px 0 6px;max-width:640px}#home .hero p{margin:0;opacity:.9;max-width:560px}
@@ -279,7 +280,7 @@ summary{cursor:pointer;font-weight:600;margin-top:12px}
 <section id="home" class="on">
   <div class="hero">
     <div style="max-width:860px;margin:0 auto">
-      <div class="brandrow"><div class="logo"><svg viewBox="0 0 24 24"><path d="M3 9l9-5 9 5-9 5z"/><path d="M7 11.5V16c0 1.5 2.2 3 5 3s5-1.5 5-3v-4.5"/><path d="M21 9v6"/></svg></div><div><b>SMK Bina Mandiri</b><span>Pamarayan</span></div></div>
+      <div class="brandrow"><div class="logo"><img src="logo-smk.png" alt="Logo SMK Bina Mandiri"></div><div><b>SMK Bina Mandiri</b><span>Pamarayan</span></div></div>
       <h1>Asesmen Sumatif Akhir Jenjang (ASAJ)</h1>
       <p>Kerjakan ujian tanpa internet. Jawaban tersimpan di HP dan terkirim otomatis saat internet menyala.</p>
     </div>

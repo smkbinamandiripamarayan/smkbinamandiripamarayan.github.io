@@ -1505,7 +1505,7 @@ function daftarHadir(per,m,f){
     '<table class="info" style="width:auto;margin-bottom:8px"><tr><td>Mata pelajaran</td><td>:</td><td><b>'+escH(m.nama)+'</b></td></tr><tr><td>Kelas</td><td>:</td><td>'+escH(kelas)+'</td></tr>'+
     '<tr><td>Hari / tanggal</td><td>:</td><td>'+t.hari+', '+t.tgl+'</td></tr><tr><td>Waktu</td><td>:</td><td>'+isi(f.cmulai,'.......')+' – '+isi(f.cselesai,'.......')+' WIB</td></tr>'+
     '<tr><td>Ruang / sesi</td><td>:</td><td>'+isi(f.cruang,'.......')+' / '+isi(f.csesi,'.......')+'</td></tr></table>'+
-    '<table class="dh" style="--rh:7mm;font-size:9pt"><tr><th style="width:8mm">No</th><th style="width:36mm">Username</th><th>Nama Peserta</th><th style="width:60mm">Tanda Tangan</th><th style="width:26mm">Keterangan</th></tr>'+
+    '<table class="dh" style="--rh:'+((awal+siswa.length>=total)?Math.min(9,138/Math.max(siswa.length,1)):9).toFixed(1)+'mm;font-size:10pt"><tr><th style="width:8mm">No</th><th style="width:36mm">Username</th><th>Nama Peserta</th><th style="width:60mm">Tanda Tangan</th><th style="width:26mm">Keterangan</th></tr>'+
     siswa.map((s,i)=>{const n=awal+i+1;return '<tr><td class="c">'+n+'</td><td>'+escH(s.nis)+'</td><td>'+escH(String(s.nama||'').toUpperCase())+'</td>'+'<td class="tt">'+(n%2===1?n+'.':'<div style="margin-left:50%">'+n+'.</div>')+'</td>'+'<td></td></tr>'}).join('')+
     '</table>'+(awal+siswa.length>=total?
     '<div class="ket"><b><i>Keterangan :</i></b><ol><li>Dibuat rangkap 3 (tiga), masing-masing untuk sekolah, kota/kab dan Provinsi.</li><li>Pengawas ruang menyilang Nama Peserta yang tidak hadir.</li><li>Daftar hadir untuk pusat di upload melalui laman TKA.</li></ol></div>'+

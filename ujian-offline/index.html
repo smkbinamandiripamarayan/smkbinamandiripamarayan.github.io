@@ -1497,17 +1497,27 @@ function kartuPeserta(siswa,f){
     '.jtb{border-collapse:collapse;width:100%}.jtb td{border:.2mm solid #666;padding:0 1.2mm;vertical-align:middle;line-height:1.1;white-space:nowrap}.jtb td.jh,.jtb td.jj{width:1%}.jtb td.jm{max-width:0;overflow:hidden;text-overflow:ellipsis}.kosong{margin:auto;font-style:italic;color:#444}');
 }
 function daftarHadir(per,m,f){
-  const t=tglIndo(f.ctanggal);
-  const rhN=n=>Math.max(4.5,Math.min(8,150/Math.max(n,1))).toFixed(1);
-  const body=per.map(([kelas,siswa])=>'<div class="hal">'+kopSurat('DAFTAR HADIR PESERTA','Asesmen Sumatif Akhir Jenjang (ASAJ) · Tahun Pelajaran '+isi(f.ctahun,'.........'))+
+  const t=tglIndo(f.ctanggal),PER=20;
+  const halaman=[];
+  per.forEach(([kelas,siswa])=>{for(let i=0;i<siswa.length;i+=PER)halaman.push([kelas,siswa.slice(i,i+PER),i])});
+  const body=halaman.map(([kelas,siswa,awal])=>'<div class="hal">'+kopSurat('DAFTAR HADIR PESERTA','Asesmen Sumatif Akhir Jenjang (ASAJ) · Tahun Pelajaran '+isi(f.ctahun,'.........'))+
     '<table class="info" style="width:auto;margin-bottom:8px"><tr><td>Mata pelajaran</td><td>:</td><td><b>'+escH(m.nama)+'</b></td></tr><tr><td>Kelas</td><td>:</td><td>'+escH(kelas)+'</td></tr>'+
     '<tr><td>Hari / tanggal</td><td>:</td><td>'+t.hari+', '+t.tgl+'</td></tr><tr><td>Waktu</td><td>:</td><td>'+isi(f.cmulai,'.......')+' – '+isi(f.cselesai,'.......')+' WIB</td></tr>'+
     '<tr><td>Ruang / sesi</td><td>:</td><td>'+isi(f.cruang,'.......')+' / '+isi(f.csesi,'.......')+'</td></tr></table>'+
-    '<table class="dh" style="--rh:'+rhN(siswa.length)+'mm;font-size:'+(siswa.length>30?'9':'10')+'pt"><tr><th style="width:9mm">No</th><th style="width:30mm">NIS</th><th>Nama peserta</th><th colspan="2" style="width:58mm">Tanda tangan</th><th style="width:22mm">Ket.</th></tr>'+
-    siswa.map((s,i)=>'<tr><td class="c">'+(i+1)+'</td><td>'+escH(s.nis)+'</td><td>'+escH(s.nama)+'</td>'+(i%2===0?'<td>'+(i+1)+'.</td><td></td>':'<td></td><td>'+(i+1)+'.</td>')+'<td></td></tr>').join('')+
-    '</table><div class="bwh"><div class="jml">Jumlah peserta: '+siswa.length+'<br>Hadir: ........ orang<br>Tidak hadir: ........ orang</div>'+
-    ttd('Pengawas,',f.cpengawas,f.cnippengawas,escH(f.ctempat||'Pamarayan')+', '+t.tgl)+'</div></div>').join('');
-  cetakHTML('Daftar Hadir '+m.nama,body,'.dh th,.dh td{border:1px solid #000;padding:1px 5px;font-size:inherit}.dh th{background:#eee}.dh td{height:var(--rh)}.dh .c{text-align:center}.bwh{display:flex;justify-content:space-between;align-items:flex-start;margin-top:8px;page-break-inside:avoid;break-inside:avoid}.bwh .jml{line-height:1.5;padding-top:2px}.bwh .ttd{margin:0}.bwh .ttd .sp{height:40px}');
+    '<table class="dh"><tr><th style="width:8mm">No</th><th style="width:36mm">Username</th><th>Nama Peserta</th><th colspan="2" style="width:60mm">Tanda Tangan</th><th style="width:26mm">Keterangan</th></tr>'+
+    siswa.map((s,i)=>{const n=awal+i+1;return '<tr><td class="c">'+n+'</td><td>'+escH(s.nis)+'</td><td>'+escH(String(s.nama||'').toUpperCase())+'</td>'+(i%2===0?'<td class="tt">'+n+'.</td><td></td>':'<td></td><td class="tt">'+n+'.</td>')+'<td></td></tr>'}).join('')+
+    '</table>'+
+    '<div class="ket"><b><i>Keterangan :</i></b><ol><li>Dibuat rangkap 3 (tiga), masing-masing untuk sekolah, kota/kab dan Provinsi.</li><li>Pengawas ruang menyilang Nama Peserta yang tidak hadir.</li><li>Daftar hadir untuk pusat di upload melalui laman TKA.</li></ol></div>'+
+    '<div class="ft"><div class="jm"><table><tr><td>Jumlah Peserta yang Seharusnya Hadir</td><td>:</td><td>'+siswa.length+' peserta</td></tr><tr><td>Jumlah Peserta yang Tidak Hadir</td><td>:</td><td>......... peserta</td></tr><tr><td>Jumlah Peserta Hadir</td><td>:</td><td>......... peserta</td></tr></table></div>'+
+    '<div class="tg"><div class="tc"><div class="jb">Proktor</div><div class="sp"></div><div>( '+(f.cproktor?'<u>'+escH(f.cproktor)+'</u>':'&nbsp;'.repeat(28))+' )</div><div>NIP. '+isi(f.cnipproktor,'.........................')+'</div></div>'+
+    '<div class="tc"><div class="jb">Pengawas</div><div class="sp"></div><div>( '+(f.cpengawas?'<u>'+escH(f.cpengawas)+'</u>':'&nbsp;'.repeat(28))+' )</div><div>NIP. '+isi(f.cnippengawas,'.........................')+'</div></div></div></div>'+
+    '</div>').join('');
+  cetakHTML('Daftar Hadir '+m.nama,body,
+    '.dh th,.dh td{border:1px solid #000;padding:0 4px;font-size:9pt;height:7mm}.dh th{text-align:center;font-weight:700}.dh .c{text-align:center}.dh .tt{width:30mm}'+
+    '.ket{margin-top:6px;font-size:7.5pt;line-height:1.35}.ket ol{margin:1px 0 0;padding-left:14px}'+
+    '.ft{display:flex;justify-content:space-between;align-items:flex-start;margin-top:8px;page-break-inside:avoid;break-inside:avoid}'+
+    '.jm{border:1px solid #000;padding:3px 6px;font-size:7.5pt}.jm td{padding:1px 4px}.jm td:first-child{white-space:nowrap}'+
+    '.tg{display:flex;gap:18mm;font-size:8pt;margin-right:6mm}.tc{width:44mm;text-align:center;line-height:1.5}.tc .sp{height:16mm}.tc .jb{font-size:8.5pt}');
 }
 function beritaAcara(per,m,f){
   const t=tglIndo(f.ctanggal),garis='<div class="gr"></div>'.repeat(4);

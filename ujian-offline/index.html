@@ -266,6 +266,12 @@ summary{cursor:pointer;font-weight:600;margin-top:12px}
   .kat-table th.pil,.kat-table td.pil{width:62px}
   .kat-box{width:34px;height:34px}
 }
+
+.unduh{border:1.5px dashed var(--acc);border-radius:12px;padding:12px 14px;margin:12px 0;background:var(--sel)}
+.unduh b{display:block;margin-bottom:6px}
+.unduh .btn{margin:0 0 8px}
+.unduh p{margin:0;font-size:.88rem;color:var(--mut);white-space:pre-line}
+.unduh p.ok{color:var(--ok)}
 </style>
 </head>
 <body>
@@ -292,8 +298,8 @@ summary{cursor:pointer;font-weight:600;margin-top:12px}
       <div class="brandrow"><div class="logo"><svg viewBox="0 0 24 24"><path d="M3 9l9-5 9 5-9 5z"/><path d="M7 11.5V16c0 1.5 2.2 3 5 3s5-1.5 5-3v-4.5"/><path d="M21 9v6"/></svg></div><div><b>SMK Bina Mandiri</b><span>ASAJ</span></div></div>
       <h2>Selamat datang, peserta ujian</h2>
       <ol class="steps">
-        <li><i>1</i><span>Nyalakan internet satu kali untuk mengambil soal saat menekan Mulai ujian.</span></li>
-        <li><i>2</i><span>Kerjakan soal tanpa internet. Jawaban tersimpan otomatis di HP.</span></li>
+        <li><i>1</i><span>Nyalakan internet satu kali, isi NIS, lalu tekan Unduh semua soal. Semua mata pelajaran yang diujikan terambil sekaligus.</span></li>
+        <li><i>2</i><span>Matikan internet. Pilih mata pelajaran, isi token dari pengawas, lalu kerjakan. Jawaban tersimpan otomatis di HP.</span></li>
         <li><i>3</i><span>Setelah selesai, jawaban terkirim otomatis ke guru.</span></li>
       </ol>
     </div>
@@ -303,6 +309,12 @@ summary{cursor:pointer;font-weight:600;margin-top:12px}
         <h2>Masuk ujian</h2>
         <p class="mut" style="margin:0 0 4px">Isi data berikut sesuai yang diberikan pengawas.</p>
         <label for="nis">NIS</label><input id="nis" inputmode="numeric" autocomplete="off" placeholder="Nomor induk siswa">
+        <div class="unduh">
+          <b>Langkah 1 &middot; Unduh soal (perlu internet)</b>
+          <button class="btn" id="unduhSemua" type="button">Unduh semua soal</button>
+          <p id="unduhInfo"></p>
+        </div>
+        <b style="display:block;margin:4px 0 0">Langkah 2 &middot; Mulai ujian (tanpa internet)</b>
         <label for="mp">Mata pelajaran</label><select id="mp"></select>
         <label for="tok">Token ujian</label><input id="tok" autocomplete="off" autocapitalize="characters" placeholder="Token dari pengawas">
         <p class="err" id="err" role="alert"></p>
@@ -357,6 +369,7 @@ summary{cursor:pointer;font-weight:600;margin-top:12px}
   <p class="st" id="stat" role="status"></p>
   <button class="btn" id="kirim">Kirim jawaban ke guru</button>
   <button class="btn alt" id="simpan">Simpan file jawaban</button>
+  <button class="btn" id="lain" style="display:none">Kerjakan mata pelajaran berikutnya</button>
   <button class="btn alt" id="ganti" style="display:none">Siswa berikutnya</button>
 </div></div></section>
 
@@ -628,24 +641,118 @@ $('#hSiswa').onclick=()=>{route();muatDaftar()};
 $('#hGuru').onclick=()=>show('guru');
 
 let MPL=ld('ujian:mapel')||[];
+let BK=ld('ujian:bank'); // bank soal: semua mapel aktif yang diunduh sekali
+const daftarSelesai=()=>{const a=ld('ujian:selesai');return Array.isArray(a)?a:[]};
+const sudahSelesai=(nis,id)=>daftarSelesai().includes(String(nis)+'|'+String(id));
+function tandaiSelesai(nis,id){const a=daftarSelesai(),k=String(nis)+'|'+String(id);if(!a.includes(k)){a.push(k);sv('ujian:selesai',a)}}
+function sesiTertunda(){ // mapel yang sudah selesai dikerjakan tetapi jawabannya belum terkirim
+  if(!BK||!Array.isArray(BK.mapel))return [];
+  return BK.mapel.filter(m=>{const x=ld('ujian:s:'+m.id);return x&&x.status==='selesai'&&!x.dikirim});
+}
+function infoUnduh(){
+  const p=$('#unduhInfo');if(!p)return;
+  const ul=$('#ulang');if(ul)ul.style.display=BK?'none':'';
+  if(!BK||!Array.isArray(BK.mapel)||!BK.mapel.length){p.className='';p.textContent='Belum ada soal di HP ini. Nyalakan internet, isi NIS, lalu tekan Unduh semua soal.';return}
+  const t=sesiTertunda().length,sel=BK.mapel.filter(m=>sudahSelesai(BK.siswa.nis,m.id)).length;
+  p.className='ok';
+  p.textContent='Soal sudah ada di HP: '+BK.mapel.length+' mata pelajaran ('+BK.mapel.map(m=>m.ujian).join(', ')+'). Internet boleh dimatikan.'
+    +(sel?'\nSudah selesai & terkirim: '+sel+' mapel.':'')+(t?'\nJawaban belum terkirim: '+t+' mapel. Nyalakan internet untuk mengirim.':'');
+}
 function isiMapel(){
-  const sel=$('#mp'),cur=sel.value,a=MPL.slice();
-  if(PAKET&&!a.some(x=>String(x.id)===String(PAKET.id)))a.push({id:PAKET.mapelId,nama:PAKET.ujian,kelas:PAKET.kelas});
+  const sel=$('#mp'),cur=sel.value;let a;
+  if(BK&&Array.isArray(BK.mapel)&&BK.mapel.length){
+    a=BK.mapel.map(m=>({id:m.id,nama:m.ujian+(sudahSelesai(BK.siswa.nis,m.id)?' - SUDAH SELESAI':''),kelas:m.kelas}));
+    if(!$('#nis').value)$('#nis').value=BK.nis;
+  }else{
+    a=MPL.slice();
+    if(PAKET&&!a.some(x=>String(x.id)===String(PAKET.id)))a.push({id:PAKET.mapelId,nama:PAKET.ujian,kelas:PAKET.kelas});
+  }
   sel.innerHTML='';
-  const o0=document.createElement('option');o0.value='';o0.textContent=a.length?'-- pilih mata pelajaran --':'(buka halaman ini dengan internet sekali untuk memuat daftar)';sel.append(o0);
+  const o0=document.createElement('option');o0.value='';o0.textContent=a.length?'-- pilih mata pelajaran --':'(unduh soal dulu dengan internet)';sel.append(o0);
   a.forEach(x=>{const o=document.createElement('option');o.value=String(x.id);o.textContent=x.nama+(x.kelas?' ('+x.kelas+')':'');sel.append(o)});
   if(cur)sel.value=cur;
+  infoUnduh();
 }
 async function muatDaftar(){
   isiMapel();
   if(!navigator.onLine)return;
+  kirimTertunda();
   try{const j=await rpc('uo_daftar_mapel_publik',{});if(j&&j.ok){MPL=j.mapel;sv('ujian:mapel',MPL);isiMapel()}}catch(e){}
+}
+async function sha256hex(t){
+  const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(String(t).trim().toUpperCase()));
+  return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('');
+}
+const soalLengkap=q=>q&&String(q.t||'').trim()&&Array.isArray(q.o)&&q.o.length>=2&&q.o.every(v=>String(v||'').trim());
+$('#unduhSemua').onclick=async()=>{
+  const nis=$('#nis').value.trim(),err=m=>$('#err').textContent=m,btn=$('#unduhSemua');
+  if(!nis)return err('Isi NIS dulu.');
+  if(!navigator.onLine)return err('Internet belum menyala. Nyalakan data atau wifi untuk mengunduh soal.');
+  if(BK&&String(BK.nis)!==nis&&sesiTertunda().length)return err('HP ini masih menyimpan jawaban siswa lain yang belum terkirim.');
+  btn.disabled=true;err('Mengunduh soal...');
+  try{
+    const j=await rpc('uo_ambil_semua_soal',{p_nis:nis});
+    if(!j||!j.ok){
+      const msg=(j&&(j.error||j.message))||'';
+      err(/uo_ambil_semua_soal|function/i.test(msg)&&!j.error?'Server belum diperbarui. Minta admin menjalankan MIGRASI-UNDUH-SEMUA-SOAL.sql.':(msg||'Gagal mengunduh soal.'));
+    }else if(!Array.isArray(j.mapel)||!j.mapel.length){
+      err('Belum ada ujian aktif untuk kelasmu, atau semua ujian sudah kamu kerjakan. Hubungi pengawas.');
+    }else{
+      const semua=j.mapel.map(x=>({id:x.konfig.id,ujian:x.konfig.ujian,kelas:x.konfig.kelas,durasiMenit:x.konfig.durasiMenit,hash:x.konfig.tokenHash,soal:(x.soal||[]).map(normalisasiSoal)}));
+      const baik=semua.filter(m=>m.soal.length&&m.soal.every(soalLengkap)),rusak=semua.filter(m=>!baik.includes(m));
+      if(!baik.length){err('Soal diterima tetapi format teks/pilihannya tidak lengkap. Hubungi admin.');}
+      else{
+        const nb={nis:String(j.siswa.nis),siswa:j.siswa,waktu:Date.now(),mapel:baik};
+        sv('ujian:bank',nb);
+        const cek=ld('ujian:bank');
+        if(!cek||!Array.isArray(cek.mapel)||cek.mapel.length!==baik.length){err('Penyimpanan HP penuh, soal tidak tersimpan. Kosongkan ruang HP lalu coba lagi.');}
+        else{
+          BK=cek;isiMapel();
+          err(rusak.length?'Dilewati karena format soal tidak lengkap: '+rusak.map(m=>m.ujian).join(', ')+'. Hubungi admin.':'');
+        }
+      }
+    }
+  }catch(e){err('Gagal mengunduh soal. Periksa koneksi internet lalu coba lagi.')}
+  btn.disabled=false;
+};
+async function mulaiDariBank(ent,nis,tok,err){
+  if(String(BK.nis)!==nis)return err('NIS tidak sama dengan NIS yang dipakai saat mengunduh soal di HP ini.');
+  if(sudahSelesai(nis,ent.id))return err('Ujian mata pelajaran ini sudah selesai dikerjakan di HP ini.');
+  if(!(window.crypto&&crypto.subtle))return err('Browser tidak bisa mengecek token. Buka aplikasi lewat alamat https.');
+  if(await sha256hex(tok)!==String(ent.hash||''))return err('Token salah.');
+  if(S&&S.status==='ujian'&&!S.dikirim&&String(S.mapelId)!==String(ent.id))return err('Masih ada ujian lain yang sedang berjalan. Selesaikan dulu.');
+  const lama=ld('ujian:s:'+ent.id);
+  const p=normalisasiPaket({id:String(ent.id),mapelId:ent.id,ujian:ent.ujian,kelas:ent.kelas,durasiMenit:ent.durasiMenit,token:tok.toUpperCase(),siswa:BK.siswa,soal:ent.soal});
+  if(!p.soal.every(soalLengkap))return err('Soal di HP tidak lengkap. Nyalakan internet dan unduh ulang soal.');
+  PAKET=p;sv('ujian:paket',p);
+  if(lama&&lama.nis===nis&&!lama.dikirim&&['ujian','selesai'].includes(lama.status))S=lama;
+  else{const now=Date.now();S={nis,nama:BK.siswa.nama,mapelId:p.mapelId,mulai:now,akhir:now+p.durasiMenit*60000,cur:0,jawab:{},status:'ujian'}}
+  S.token=p.token;save();err('');route();
+}
+let outboxBusy=false;
+async function kirimTertunda(){ // kirim jawaban mapel lain yang sudah selesai tetapi belum terkirim
+  if(outboxBusy||!navigator.onLine||!BK)return;
+  outboxBusy=true;
+  try{
+    for(const m of (BK.mapel||[])){
+      if(PAKET&&S&&String(PAKET.id)===String(m.id))continue; // mapel yang sedang tampil dikirim oleh trySend
+      const x=ld('ujian:s:'+m.id);
+      if(!x||x.status!=='selesai'||x.dikirim||!x.token)continue;
+      try{
+        const j=await rpc('uo_kirim_hasil',{p_mapel_id:Number(m.id),p_token:x.token,p_nis:x.nis,
+          p_mulai:new Date(x.mulai).toISOString(),p_selesai:new Date(x.selesai||x.akhir||Date.now()).toISOString(),p_jawab:x.jawab});
+        if(j&&j.ok){tandaiSelesai(x.nis,m.id);try{localStorage.removeItem('ujian:s:'+m.id)}catch(e){}}
+      }catch(e){}
+    }
+  }finally{outboxBusy=false;infoUnduh()}
 }
 $('#mulai').onclick=async()=>{
   const nis=$('#nis').value.trim(),mid=$('#mp').value,tok=$('#tok').value.trim(),err=m=>$('#err').textContent=m,btn=$('#mulai');
   if(!nis)return err('Isi NIS.');
   if(!mid)return err('Pilih mata pelajaran.');
   if(!tok)return err('Isi token ujian.');
+  const ent=BK&&Array.isArray(BK.mapel)?BK.mapel.find(x=>String(x.id)===mid):null;
+  if(ent)return mulaiDariBank(ent,nis,tok,err);
 
   const sesiAktif=!!(S&&!S.dikirim&&['ujian','selesai'].includes(S.status)&&S.nis===nis&&(!S.mapelId||String(S.mapelId)===mid));
   const paketCocok=!!(paketSiap()&&String(PAKET.id)===mid&&PAKET.siswa&&String(PAKET.siswa.nis)===nis&&tok.toUpperCase()===String(PAKET.token).toUpperCase());
@@ -819,6 +926,8 @@ function renderDone(){
   st.textContent=S.dikirim?'Jawaban sudah terkirim ke guru. Kamu boleh menutup aplikasi.':(pesan||'Jawaban belum terkirim. Hidupkan data atau wifi, lalu tekan Kirim jawaban.');
   $('#kirim').style.display=S.dikirim?'none':'block';
   $('#ganti').style.display=S.dikirim?'block':'none';
+  const sisa=BK&&Array.isArray(BK.mapel)?BK.mapel.filter(m=>String(m.id)!==String(PAKET.id)&&!sudahSelesai(S.nis,m.id)):[];
+  $('#lain').style.display=(!S.dikirim&&sisa.length)?'block':'none';
 }
 async function trySend(){
   if(!S||S.status!=='selesai'||S.dikirim||busy)return;
@@ -827,10 +936,10 @@ async function trySend(){
   try{
     const j=await rpc('uo_kirim_hasil',{p_mapel_id:PAKET.mapelId,p_token:PAKET.token,p_nis:S.nis,
       p_mulai:new Date(S.mulai).toISOString(),p_selesai:new Date(S.selesai).toISOString(),p_jawab:S.jawab});
-    if(j.ok){S.dikirim=true;save();pesan=''}else pesan='Server menolak: '+(j.error||j.message||'coba lagi.');
+    if(j.ok){S.dikirim=true;save();pesan='';tandaiSelesai(S.nis,PAKET.id)}else pesan='Server menolak: '+(j.error||j.message||'coba lagi.');
   }catch(e){pesan='Pengiriman gagal. Periksa koneksi, lalu tekan Kirim jawaban.'}
   busy=false;renderDone();
-  if(S&&S.dikirim)hitungMundur();
+  if(S&&S.dikirim){kirimTertunda();hitungMundur()}
 }
 let cd=null;
 function kembaliLogin(){
@@ -845,7 +954,12 @@ function hitungMundur(){
   cd=setInterval(()=>{n--;if(n<=0)return kembaliLogin();tampil()},1000);
 }
 $('#kirim').onclick=trySend;
-addEventListener('online',trySend);
+addEventListener('online',()=>{trySend();kirimTertunda()});
+$('#lain').onclick=()=>{
+  clearInterval(presenceTimer);presenceTimer=null;
+  try{localStorage.removeItem('ujian:paket');localStorage.removeItem('ujian:aktif')}catch(e){}
+  PAKET=null;S=null;$('#tok').value='';$('#err').textContent='';route();muatDaftar();
+};
 $('#simpan').onclick=()=>{unduh(new File([JSON.stringify(hasilObj())],namaHasil(),{type:'text/plain'}))};
 $('#ganti').onclick=kembaliLogin;
 

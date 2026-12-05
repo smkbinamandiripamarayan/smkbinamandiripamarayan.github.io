@@ -1,0 +1,27 @@
+PANDUAN UNDUH SEMUA SOAL (SEKALI UNDUH, SEMUA MAPEL)
+
+ALUR SISWA
+1. Nyalakan internet. Buka aplikasi > Saya siswa > isi NIS > tekan "Unduh semua soal".
+   Semua mapel yang AKTIF untuk kelas siswa terunduh sekaligus dan tersimpan di HP.
+2. Matikan internet.
+3. Pilih mata pelajaran, isi token dari pengawas, tekan "Mulai ujian". Waktu mulai berjalan di sini
+   (bukan saat mengunduh). Token dicek di HP, tanpa internet.
+4. Selesai satu mapel: tekan "Kerjakan mata pelajaran berikutnya" untuk mapel lain (tetap tanpa internet).
+5. Nyalakan internet: jawaban semua mapel yang sudah selesai terkirim otomatis ke guru.
+   Mapel yang sudah terkirim ditandai "SUDAH SELESAI" dan tidak bisa dibuka lagi.
+
+PEMASANGAN (urutannya penting)
+1. Supabase > SQL Editor > New query > salin seluruh isi MIGRASI-UNDUH-SEMUA-SOAL.sql > Run (satu kali).
+   Hanya menambah fungsi baru uo_ambil_semua_soal. Tabel, data, dan penilaian tidak berubah.
+2. Ganti folder ujian-offline di GitHub dengan folder dari ZIP ini. Tunggu GitHub Pages selesai deploy.
+3. Admin: aktifkan (centang aktif) HANYA mapel yang diujikan, dan pastikan tiap mapel punya soal dan token.
+
+CATATAN PENTING
+- Mapel yang tidak aktif tidak ikut terunduh. Aktifkan mapel pada hari pelaksanaan.
+- Siswa hanya menerima mapel untuk kelasnya dan yang belum pernah ia kerjakan.
+- Token tidak dikirim polos ke HP, hanya sidik jari (SHA-256) untuk pengecekan offline. Soal tersimpan di
+  penyimpanan browser HP, jadi siswa yang paham teknis bisa membacanya. Karena itu jangan mengaktifkan mapel
+  jauh sebelum hari ujian.
+- Jangan hapus data browser/cache sebelum jawaban terkirim.
+- Satu HP satu siswa. Jika HP masih menyimpan jawaban siswa lain yang belum terkirim, unduh oleh siswa lain ditolak.
+- Alur lama (satu mapel per login, perlu internet) tetap jalan bila siswa belum mengunduh soal.

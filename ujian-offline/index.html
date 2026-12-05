@@ -438,7 +438,7 @@ summary{cursor:pointer;font-weight:600;margin-top:12px}
         </div>
 
         <div class="pg" data-pg="aktif" data-peran="admin">
-          <h1 class="pt">Siswa sedang login</h1><p class="crumb">Pantau peserta yang sedang mengerjakan ujian. Daftar diperbarui otomatis setiap beberapa detik.</p>
+          <h1 class="pt">Siswa sedang login</h1><p class="crumb">Pantau peserta yang sedang mengerjakan ujian, termasuk yang sedang tanpa internet. Daftar diperbarui otomatis setiap beberapa detik.</p>
           <div class="box">
             <h2>Peserta aktif</h2>
             <p class="mut" id="aktifInfo">Memuat peserta...</p>
@@ -971,7 +971,7 @@ function hitungMundur(){
   cd=setInterval(()=>{n--;if(n<=0)return kembaliLogin();tampil()},1000);
 }
 $('#kirim').onclick=trySend;
-addEventListener('online',()=>{trySend();kirimTertunda()});
+addEventListener('online',()=>{trySend();kirimTertunda();kirimPresence();cekResetDariAdmin()});
 $('#lain').onclick=()=>{
   clearInterval(presenceTimer);presenceTimer=null;
   try{localStorage.removeItem('ujian:paket');localStorage.removeItem('ujian:aktif')}catch(e){}
@@ -1095,13 +1095,26 @@ async function muatPesertaAktif(){
   const j=await api('uo_admin_daftar_peserta_aktif',{p_password:PW});
   if(!j.ok){info.textContent=pesanErr(j);tw.innerHTML='';return}
   pesertaAktif=Array.isArray(j.peserta)?j.peserta:[];tw.innerHTML='';
-  info.textContent=pesertaAktif.length?pesertaAktif.length+' siswa sedang aktif. Status diperbarui otomatis.':'Belum ada siswa yang sedang login/mengerjakan ujian.';
+  // Server lama (sebelum MIGRASI-SISWA-LOGIN-OFFLINE.sql) tidak mengirim kolom 'online' dan hanya mengirim yang online.
+  const isOnline=r=>r.online===undefined?true:!!r.online;
+  const sekarang=j.sekarang?new Date(j.sekarang).getTime():Date.now();
+  const nOn=pesertaAktif.filter(isOnline).length,nOff=pesertaAktif.length-nOn;
+  info.textContent=pesertaAktif.length?pesertaAktif.length+' siswa sedang login ('+nOn+' online, '+nOff+' tanpa internet). Status diperbarui otomatis.':'Belum ada siswa yang sedang login/mengerjakan ujian.';
   if(!pesertaAktif.length)return;
-  const tb=document.createElement('table');tb.innerHTML='<tr><th>Nama</th><th>NIS</th><th>Kelas</th><th>Mata pelajaran</th><th>Progres</th><th>Waktu berakhir</th><th>Aksi</th></tr>';
+  const jam=t=>t?new Date(t).toLocaleTimeString('id-ID',{hour:'2-digit',minute:'2-digit'}):'-';
+  const tb=document.createElement('table');tb.innerHTML='<tr><th>Nama</th><th>NIS</th><th>Kelas</th><th>Mata pelajaran</th><th>Koneksi</th><th>Status</th><th>Progres</th><th>Waktu berakhir</th><th>Aksi</th></tr>';
   pesertaAktif.forEach(r=>{
     const tr=tb.insertRow();
-    [r.nama,r.nis,r.kelas||'-',r.mapel,(Number(r.jumlah_dijawab)||0)+' dijawab · soal '+(Number(r.soal_terakhir)||1),r.waktu_akhir?new Date(r.waktu_akhir).toLocaleTimeString('id-ID'):'-'].forEach(v=>tr.insertCell().textContent=v);
+    [r.nama,r.nis,r.kelas||'-',r.mapel].forEach(v=>tr.insertCell().textContent=v);
+    const kc=tr.insertCell(),kb=document.createElement('span'),on=isOnline(r);
+    kb.className='bd'+(on?'':' off');kb.textContent=on?'Online':'Tanpa internet';kc.append(kb);
+    if(!on&&r.heartbeat_pada){const k=document.createElement('div');k.className='mut';k.textContent='terakhir terhubung '+jam(r.heartbeat_pada);kc.append(k)}
+    const habis=r.waktu_akhir&&new Date(r.waktu_akhir).getTime()<sekarang;
+    const status=r.reset_diminta?'Menunggu reset (saat HP online)':r.status==='selesai'?'Selesai, jawaban belum terkirim':habis?'Waktu habis, jawaban belum terkirim':'Mengerjakan';
+    tr.insertCell().textContent=status;
+    [(Number(r.jumlah_dijawab)||0)+' dijawab · soal '+(Number(r.soal_terakhir)||1),r.waktu_akhir?new Date(r.waktu_akhir).toLocaleTimeString('id-ID'):'-'].forEach(v=>tr.insertCell().textContent=v);
     const td=tr.insertCell(),b=document.createElement('button');b.className='btn alt';b.textContent='Reset peserta';b.title='Akhiri sesi peserta dan kembalikan ke halaman login';
+    if(r.reset_diminta){b.disabled=true;b.textContent='Reset diminta'}
     b.onclick=async()=>{
       if(!confirm('Reset sesi '+r.nama+' ('+r.nis+') pada '+r.mapel+'? Siswa akan diarahkan kembali ke halaman login saat HP terhubung. Data nilai yang sudah tersimpan tidak dihapus.'))return;
       b.disabled=true;b.textContent='Memproses...';

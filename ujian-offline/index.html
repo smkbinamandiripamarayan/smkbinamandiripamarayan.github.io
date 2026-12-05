@@ -402,6 +402,7 @@ summary{cursor:pointer;font-weight:600;margin-top:12px}
         <button data-pg="mapel" data-peran="admin"><svg viewBox="0 0 24 24"><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 19V5"/></svg>Mata pelajaran</button>
         <button data-pg="aktif" data-peran="admin"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3"/><path d="M3 20c0-3.5 2.5-6 6-6s6 2.5 6 6M17 11a3 3 0 1 0 0-6M17 14c2.4.5 4 2.5 4 5"/></svg>Siswa Login</button>
         <button data-pg="siswa" data-peran="admin"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><path d="M16 4.5a3 3 0 0 1 0 6"/><path d="M17.5 14.3c2 .7 3.5 2.7 3.5 5.7"/></svg>Data siswa</button>
+        <button data-pg="foto" data-peran="admin"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="11" r="2"/><path d="M21 16l-5-5-8 8"/></svg>Foto siswa</button>
         <button data-pg="akun" data-peran="admin"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><path d="M16 11l2 2 4-4"/></svg>Akun guru</button>
         <button data-pg="soal"><svg viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="M12 17v-6"/><path d="M9.5 13.5L12 11l2.5 2.5"/></svg>Kirim soal</button>
         <button data-pg="rekap"><svg viewBox="0 0 24 24"><path d="M4 20V10"/><path d="M10 20V4"/><path d="M16 20v-7"/><path d="M22 20H2"/></svg>Rekap hasil</button>
@@ -511,6 +512,21 @@ summary{cursor:pointer;font-weight:600;margin-top:12px}
             <label style="display:flex;gap:10px;align-items:center;font-weight:600"><input id="sganti" type="checkbox" style="width:auto"> Ganti seluruh daftar (hapus siswa lama)</label>
             <p class="msg" id="sm2" role="status"></p>
             <button class="btn" id="skirim" disabled>Kirim daftar siswa ke server</button>
+          </div>
+        </div>
+
+        <div class="pg" data-pg="foto" data-peran="admin">
+          <h1 class="pt">Foto siswa</h1><p class="crumb">Dashboard / Foto siswa</p>
+          <div class="box">
+            <h2>Unggah foto siswa</h2>
+            <p class="mut" style="margin-top:0">Foto dipakai di kartu peserta (pas foto 3 x 4) dan dipotong serta dikecilkan otomatis. Unggah sekaligus dengan memberi nama file sesuai NIS, misalnya <b>2425.11.017.jpg</b>. Foto juga bisa dipilih satu per satu pada tabel di bawah.</p>
+            <p class="mut" id="finfo" role="status"></p>
+            <label for="fmulti">Unggah banyak foto (nama file = NIS)</label>
+            <input id="fmulti" type="file" accept="image/*" multiple>
+            <p class="msg" id="fm" role="status"></p>
+            <label for="fkelas">Tampilkan kelas</label>
+            <select id="fkelas"></select>
+            <div class="tw" id="flist"></div>
           </div>
         </div>
 
@@ -1109,6 +1125,7 @@ function halaman(n){
   document.querySelectorAll('#guru .gnav button').forEach(b=>b.classList.toggle('on',b.dataset.pg===n));
   if(n==='dash')dash();
   if(n==='siswa'&&PERAN==='admin')muatSiswa();
+  if(n==='foto'&&PERAN==='admin')bukaFoto();
   if(n==='aktif'&&PERAN==='admin')muatPesertaAktif();
   if(n==='akun'&&PERAN==='admin')muatAkunGuru();
   if(n==='cetak'&&PERAN==='admin'){siapkanCetak();ambilJadwal()}
@@ -1332,26 +1349,139 @@ function cetakHTML(judul,body,css){
   const imgs=[...d.images],siap=()=>{try{fr.contentWindow.focus();fr.contentWindow.print()}catch(e){alert('Browser tidak bisa mencetak. Coba buka halaman admin di Chrome.')}};
   Promise.all(imgs.map(im=>im.complete?1:new Promise(r=>{im.onload=im.onerror=r}))).then(()=>setTimeout(siap,200));
 }
+/* ================= FOTO SISWA ================= */
+let FOTO={},FOTO_OK=true,FOTO_ERR='';
+async function ambilFoto(){
+  if(PERAN!=='admin')return false;
+  const j=await api('uo_admin_lihat_foto',{p_password:PW});
+  if(j.ok){FOTO_OK=true;FOTO_ERR='';FOTO={};(j.foto||[]).forEach(r=>{if(r&&r.nis&&r.foto)FOTO[String(r.nis)]=r.foto})}
+  else{FOTO_OK=false;FOTO_ERR=pesanErr(j);FOTO={}}
+  return FOTO_OK;
+}
+// Potong ke rasio 3:4 (bagian atas diutamakan agar wajah tidak terpotong) lalu kecilkan ke 210 x 280 px.
+async function kecilkanFoto(file){
+  let bmp;
+  try{bmp=await createImageBitmap(file,{imageOrientation:'from-image'})}
+  catch(e){bmp=await new Promise((ok,no)=>{const im=new Image(),u=URL.createObjectURL(file);im.onload=()=>{URL.revokeObjectURL(u);ok(im)};im.onerror=()=>{URL.revokeObjectURL(u);no(new Error('bukan file gambar'))};im.src=u})}
+  const w=bmp.width||bmp.naturalWidth,h=bmp.height||bmp.naturalHeight;
+  if(!w||!h)throw new Error('gambar kosong');
+  let sw=w,sh=Math.round(w*4/3),sx=0,sy=0;
+  if(sh>h){sh=h;sw=Math.round(h*3/4);sx=Math.round((w-sw)/2)}else sy=Math.round((h-sh)*0.12);
+  const c=document.createElement('canvas');c.width=210;c.height=280;
+  const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,210,280);x.drawImage(bmp,sx,sy,sw,sh,0,0,210,280);
+  if(bmp.close)bmp.close();
+  return c.toDataURL('image/jpeg',0.85);
+}
+async function kirimFoto(daftar){ // [{nis,foto}] dikirim per 15 foto
+  let tersimpan=0;
+  for(let i=0;i<daftar.length;i+=15){
+    const j=await api('uo_admin_simpan_foto',{p_password:PW,p_foto:daftar.slice(i,i+15)});
+    if(!j.ok)return{ok:false,error:pesanErr(j),tersimpan};
+    tersimpan+=Number(j.jumlah)||0;
+    daftar.slice(i,i+15).forEach(d=>FOTO[d.nis]=d.foto);
+  }
+  return{ok:true,tersimpan};
+}
+const pesanFotoServer=()=>'Foto belum bisa dipakai di server ('+FOTO_ERR+'). Jalankan MIGRASI-FOTO-SISWA.sql di Supabase SQL Editor satu kali.';
+async function bukaFoto(){
+  msg('#fm','');
+  if(!DATA_SISWA.length)await muatSiswa();
+  await ambilFoto();
+  tampilFoto();
+}
+function tampilFoto(){
+  const kelas=[...new Set(DATA_SISWA.map(x=>String(x.kelas||'').trim()).filter(Boolean))].sort(),sel=$('#fkelas'),lama=sel.value;
+  sel.innerHTML='<option value="">Semua kelas</option>'+kelas.map(k=>'<option>'+escH(k)+'</option>').join('');
+  if(kelas.includes(lama))sel.value=lama;
+  const ada=DATA_SISWA.filter(x=>FOTO[String(x.nis)]).length;
+  $('#finfo').textContent=!FOTO_OK?pesanFotoServer():(DATA_SISWA.length?ada+' dari '+DATA_SISWA.length+' siswa sudah punya foto.':'Belum ada data siswa. Unggah daftar siswa di menu Data siswa dulu.');
+  $('#finfo').className='mut'+(FOTO_OK?'':' bad');
+  const tw=$('#flist');tw.innerHTML='';
+  const data=DATA_SISWA.filter(x=>!sel.value||String(x.kelas||'').trim()===sel.value);
+  if(!data.length)return;
+  const tb=document.createElement('table');tb.innerHTML='<tr><th>Foto</th><th>NIS</th><th>Nama</th><th>Kelas</th><th>Aksi</th></tr>';
+  data.forEach(st=>{
+    const r=tb.insertRow(),nis=String(st.nis),c0=r.insertCell();
+    if(FOTO[nis]){const im=document.createElement('img');im.src=FOTO[nis];im.alt='Foto '+st.nama;im.style.cssText='width:36px;height:48px;object-fit:cover;border:1px solid #999;border-radius:3px;display:block';c0.append(im)}
+    else{c0.textContent='–';c0.style.color='#888'}
+    [st.nis,st.nama,st.kelas||''].forEach(v=>r.insertCell().textContent=v);
+    const c=r.insertCell(),inp=document.createElement('input'),pilih=document.createElement('button'),hapus=document.createElement('button');
+    inp.type='file';inp.accept='image/*';inp.style.display='none';
+    pilih.className=hapus.className='btn alt';pilih.textContent=FOTO[nis]?'Ganti foto':'Pilih foto';hapus.textContent='Hapus';
+    pilih.onclick=()=>inp.click();
+    inp.onchange=async()=>{
+      const f=inp.files[0];if(!f)return;
+      msg('#fm','Memproses foto '+st.nama+'...');
+      try{const d=await kecilkanFoto(f),z=await kirimFoto([{nis,foto:d}]);
+        if(z.ok)msg('#fm','Foto '+st.nama+' tersimpan.',1);else msg('#fm',z.error,0)}
+      catch(e){msg('#fm','Foto '+st.nama+' gagal diproses: '+e.message,0)}
+      tampilFoto();
+    };
+    hapus.onclick=async()=>{if(!FOTO[nis])return;if(!confirm('Hapus foto '+st.nama+'?'))return;const z=await api('uo_admin_hapus_foto',{p_password:PW,p_nis:nis});if(z.ok){delete FOTO[nis];msg('#fm','Foto dihapus.',1);tampilFoto()}else msg('#fm',pesanErr(z),0)};
+    c.append(inp,pilih,hapus);
+  });
+  tw.append(tb);
+}
+$('#fkelas').onchange=tampilFoto;
+$('#fmulti').onchange=async e=>{
+  const files=[...e.target.files];e.target.value='';if(!files.length)return;
+  if(!DATA_SISWA.length)await muatSiswa();
+  const peta={};DATA_SISWA.forEach(x=>peta[String(x.nis).trim().toLowerCase()]=String(x.nis));
+  const cocok=[],tidak=[];
+  files.forEach(f=>{const n=f.name.replace(/\.[^.]+$/,'').trim().toLowerCase();if(peta[n])cocok.push([peta[n],f]);else tidak.push(f.name)});
+  if(!cocok.length)return msg('#fm','Tidak ada nama file yang cocok dengan NIS. Contoh nama file yang benar: '+(DATA_SISWA[0]?DATA_SISWA[0].nis:'2425.11.017')+'.jpg',0);
+  const hasil=[],gagal=[];
+  for(let i=0;i<cocok.length;i++){
+    msg('#fm','Memproses foto '+(i+1)+' dari '+cocok.length+'...');
+    try{hasil.push({nis:cocok[i][0],foto:await kecilkanFoto(cocok[i][1])})}catch(x){gagal.push(cocok[i][1].name+' ('+x.message+')')}
+  }
+  const z=hasil.length?await kirimFoto(hasil):{ok:true,tersimpan:0};
+  const ket=(z.ok?z.tersimpan+' foto tersimpan.':'Gagal menyimpan: '+z.error)+(tidak.length?' Tidak cocok dengan NIS ('+tidak.length+'): '+tidak.slice(0,5).join(', ')+(tidak.length>5?', ...':'')+'.':'')+(gagal.length?' Gagal diproses: '+gagal.join(', ')+'.':'');
+  msg('#fm',ket,z.ok&&!tidak.length&&!gagal.length?1:0);
+  tampilFoto();
+};
+
+/* ================= KARTU PESERTA (foto + jadwal ujian) ================= */
+function jadwalKelas(kelas){
+  const k=String(kelas||'').trim().toLowerCase();
+  return MP.filter(m=>{
+    const x=JADWAL[String(m.id)];if(!x||!x.tanggal)return false;
+    const mk=String(m.kelas||'').split(/[,;]/).map(a=>a.trim().toLowerCase()).filter(Boolean);
+    return !mk.length||mk.includes(k);
+  }).map(m=>{const x=JADWAL[String(m.id)];return{nama:m.nama,tanggal:x.tanggal,mulai:x.jam_mulai||'',selesai:x.jam_selesai||tambahMenit(x.jam_mulai,m.durasi)}})
+    .sort((a,b)=>(a.tanggal+a.mulai).localeCompare(b.tanggal+b.mulai));
+}
 function kartuPeserta(siswa,f){
-  const tk=tglIndo(f.ctanggal);
-  const kartu=siswa.map(s=>'<div class="kartu">'+
+  const tk=tglIndo(f.ctanggal),jam=v=>String(v||'').replace(':','.');
+  const jd=new Map();siswa.forEach(x=>{const k=String(x.kelas||'').trim();if(!jd.has(k))jd.set(k,jadwalKelas(k))});
+  const rows=Math.max(0,...[...jd.values()].map(a=>a.length));
+  const h=65+(rows?6+3.3*rows:0),perBaris=Math.max(1,Math.floor(276/(h+4))),perHal=perBaris*2;
+  const kartu=siswa.map(s=>{
+    const fo=FOTO[String(s.nis)],j=jd.get(String(s.kelas||'').trim())||[];
+    const tabelJ=j.length?'<div class="jd"><div class="jt">Jadwal ujian</div><table class="jtb">'+j.map(x=>{
+      const d=new Date(x.tanggal+'T00:00:00').toLocaleDateString('id-ID',{weekday:'short',day:'numeric',month:'short'});
+      return '<tr><td class="jh">'+escH(d)+'</td><td class="jj">'+(x.mulai?jam(x.mulai)+(x.selesai?'–'+jam(x.selesai):''):'')+'</td><td>'+escH(x.nama)+'</td></tr>'}).join('')+'</table></div>':'';
+    return '<div class="kartu">'+
     '<div class="kh"><img src="'+new URL('logo-smk.png',location.href).href+'" alt=""><div class="kht"><b>KARTU PESERTA</b><div>Asesmen Sumatif Akhir Jenjang (ASAJ)</div><div>SMK Bina Mandiri Pamarayan · TP '+isi(f.ctahun,'.........')+'</div></div><img src="'+new URL('logo-banten.png',location.href).href+'" alt=""></div>'+
-    '<div class="kb"><div class="foto">Pas foto<br>3 x 4</div><table class="info">'+
+    '<div class="kb"><div class="foto'+(fo?' ada':'')+'">'+(fo?'<img src="'+fo+'" alt="">':'Pas foto<br>3 x 4')+'</div><table class="info">'+
     '<tr><td>Nama</td><td>:</td><td><b>'+escH(s.nama)+'</b></td></tr>'+
     '<tr><td>NIS</td><td>:</td><td><b class="nis">'+escH(s.nis)+'</b></td></tr>'+
     '<tr><td>Kelas</td><td>:</td><td>'+escH(s.kelas||'-')+'</td></tr>'+
     '<tr><td>Ruang</td><td>:</td><td>'+isi(f.cruang,'..........')+'</td></tr>'+
     '<tr><td>Sesi</td><td>:</td><td>'+isi(f.csesi,'..........')+'</td></tr></table></div>'+
-    '<div class="kn">Masuk aplikasi ujian dengan NIS di atas. Token diberikan pengawas di setiap mata pelajaran.</div>'+
-    '<div class="kt">'+escH(f.ctempat||'Pamarayan')+', '+tk.tgl+'<br>Kepala Sekolah,<div class="sp"></div><b>'+isi(f.ckepsek,'(...............................)')+'</b></div>'+
-    '</div>');
-  let body='';for(let i=0;i<kartu.length;i+=8)body+='<div class="hal grid">'+kartu.slice(i,i+8).join('')+'</div>';
+    tabelJ+
+    '<div class="kbw"><div class="kn">Masuk aplikasi ujian dengan NIS di atas. Token diberikan pengawas di setiap mata pelajaran.</div>'+
+    '<div class="kt"><div class="tm">'+escH(f.ctempat||'Pamarayan')+', '+tk.tgl+'</div>Kepala Sekolah,<div class="sp"></div><b>'+isi(f.ckepsek,'(...............................)')+'</b></div></div>'+
+    '</div>'});
+  let body='';for(let i=0;i<kartu.length;i+=perHal)body+='<div class="hal grid">'+kartu.slice(i,i+perHal).join('')+'</div>';
   cetakHTML('Kartu Peserta',body,
-    '.grid{display:grid;grid-template-columns:1fr 1fr;gap:4mm}.kartu{border:1.5px solid #000;padding:3mm;height:64mm;overflow:hidden;font-size:8.5pt;display:flex;flex-direction:column;page-break-inside:avoid}'+
+    '.grid{display:grid;grid-template-columns:1fr 1fr;gap:4mm;align-content:start}.kartu{border:1.5px solid #000;padding:3mm;height:'+h.toFixed(1)+'mm;overflow:hidden;font-size:8.5pt;display:flex;flex-direction:column;page-break-inside:avoid;break-inside:avoid}'+
     '.kh{display:flex;gap:6px;align-items:center;border-bottom:1px solid #000;padding-bottom:2mm;line-height:1.25}.kh img{width:34px;height:34px;object-fit:contain}.kht{flex:1;text-align:center}.kh b{font-size:10.5pt}'+
-    '.kb{display:flex;gap:3mm;margin-top:2mm}.foto{flex:none;width:18mm;height:24mm;border:1px dashed #666;display:grid;place-items:center;text-align:center;font-size:7pt;color:#666}'+
-    '.kartu table{font-size:9pt}.kb .info td{padding:0 2px;line-height:1.3}.nis{font-size:10.5pt;letter-spacing:.5px}.kn{font-size:7pt;font-style:italic;margin-top:auto}'+
-    '.kt{position:relative;text-align:right;font-size:8pt;margin-top:1mm}.kt .sp{height:7mm}');
+    '.kb{display:flex;gap:3mm;margin-top:2mm}.foto{flex:none;width:18mm;height:24mm;border:1px dashed #666;display:grid;place-items:center;text-align:center;font-size:7pt;color:#666;overflow:hidden}.foto.ada{border:1px solid #000}.foto img{width:100%;height:100%;object-fit:cover;display:block}'+
+    '.kartu table{font-size:9pt}.kb .info td{padding:0 2px;line-height:1.3}.nis{font-size:10.5pt;letter-spacing:.5px}'+
+    '.jd{margin-top:2mm}.jt{font-size:7pt;font-weight:700;line-height:1.2;margin-bottom:.6mm}.jtb{border-collapse:collapse;width:100%}.jtb td{border:.5px solid #666;padding:0 1.5mm;font-size:6.6pt;line-height:1.25;height:3.3mm;vertical-align:middle}.jtb td.jh,.jtb td.jj{white-space:nowrap;width:1%}'+
+    '.kbw{display:flex;justify-content:space-between;align-items:flex-end;gap:3mm;margin-top:auto;padding-top:1.5mm}.kn{flex:1;font-size:7pt;font-style:italic;line-height:1.25}'+
+    '.kt{flex:none;text-align:left;font-size:8pt;line-height:1.3}.kt .tm{white-space:nowrap}.kt .sp{height:7mm}');
 }
 function daftarHadir(per,m,f){
   const t=tglIndo(f.ctanggal);
@@ -1388,7 +1518,12 @@ $('#cbuat').onclick=async()=>{
   const siswa=DATA_SISWA.filter(s=>!kelas||String(s.kelas||'').trim()===kelas).sort(urut);
   if(!siswa.length)return msg('#cm','Tidak ada siswa di kelas '+kelas+'.',0);
   msg('#cm','');
-  if(jenis==='kartu')return kartuPeserta(siswa,f);
+  if(jenis==='kartu'){
+    msg('#cm','Menyiapkan foto dan jadwal...');
+    await Promise.all([ambilJadwal(),ambilFoto()]);
+    msg('#cm',FOTO_OK?'':'Kartu dicetak tanpa foto. '+pesanFotoServer(),FOTO_OK?undefined:0);
+    return kartuPeserta(siswa,f);
+  }
   const m=MP.find(x=>String(x.id)===$('#cmapel').value);
   if(!m)return msg('#cm','Pilih mata pelajaran dulu.',0);
   const per=[];siswa.forEach(s=>{const k=String(s.kelas||'').trim()||'-';let g=per.find(x=>x[0]===k);if(!g)per.push(g=[k,[]]);g[1].push(s)});

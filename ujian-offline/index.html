@@ -1522,7 +1522,8 @@ function daftarHadir(per,m,f){
 }
 function beritaAcara(per,m,f){
   const t=tglIndo(f.ctanggal),garis='<div class="gr"></div>'.repeat(4);
-  const body=per.map(([kelas,siswa])=>'<div class="hal">'+kopSurat('BERITA ACARA PELAKSANAAN','Asesmen Sumatif Akhir Jenjang (ASAJ) · Tahun Pelajaran '+isi(f.ctahun,'.........'))+
+  const foot='<div class="pf">'+escH(new Date().toLocaleString('en-US',{dateStyle:'short',timeStyle:'short'})+'   Berita Acara '+m.nama)+'</div>';
+  const body=foot+per.map(([kelas,siswa])=>'<div class="hal">'+kopSurat('BERITA ACARA PELAKSANAAN','Asesmen Sumatif Akhir Jenjang (ASAJ) · Tahun Pelajaran '+isi(f.ctahun,'.........'))+
     '<p style="text-align:justify;line-height:1.6">Pada hari ini <b>'+t.hari+'</b>, tanggal <b>'+t.tgl+'</b>, di SMK Bina Mandiri Pamarayan telah diselenggarakan Asesmen Sumatif Akhir Jenjang (ASAJ) berbasis aplikasi ujian offline untuk mata pelajaran <b>'+escH(m.nama)+'</b>, dari pukul '+isi(f.cmulai,'.......')+' sampai dengan pukul '+isi(f.cselesai,'.......')+' WIB.</p>'+
     '<table class="info ba"><tr><td>1.</td><td>Kelas</td><td>:</td><td>'+escH(kelas)+'</td></tr><tr><td></td><td>Ruang / sesi</td><td>:</td><td>'+isi(f.cruang,'.......')+' / '+isi(f.csesi,'.......')+'</td></tr>'+
     '<tr><td></td><td>Jumlah peserta seharusnya</td><td>:</td><td>'+siswa.length+' orang</td></tr><tr><td></td><td>Jumlah peserta hadir</td><td>:</td><td>.......... orang</td></tr>'+
@@ -1531,7 +1532,7 @@ function beritaAcara(per,m,f){
     '<p style="margin-top:14px">Berita acara ini dibuat dengan sesungguhnya.</p>'+
     '<div class="tiga">'+ttd('Proktor,',f.cproktor,f.cnipproktor,'&nbsp;')+ttd('Pengawas,',f.cpengawas,f.cnippengawas,escH(f.ctempat||'Pamarayan')+', '+t.tgl)+'</div>'+
     '<div class="tiga satu" style="margin-top:10px">'+ttd('Mengetahui,<br>Kepala Sekolah,',f.ckepsek,f.cnipkepsek)+'</div></div>').join('');
-  cetakHTML('Berita Acara '+m.nama,body,'.ba td{padding:3px 4px}.gr{border-bottom:1px dotted #000;height:8mm;margin-left:22px}.tiga{display:flex;justify-content:space-between;margin-top:14px}.tiga .ttd{margin:0}.tiga.satu{justify-content:center}');
+  cetakHTML('Berita Acara '+m.nama,body,'@page{margin:0}.hal{padding:12mm}.pf{position:fixed;left:12mm;bottom:7mm;font-size:8pt}.ba td{padding:3px 4px}.gr{border-bottom:1px dotted #000;height:8mm;margin-left:22px}.tiga{display:flex;justify-content:space-between;margin-top:14px}.tiga .ttd{margin:0}.tiga.satu{justify-content:center}');
 }
 $('#cbuat').onclick=async()=>{
   const f={};CETAK_ISIAN.forEach(id=>f[id]=$('#'+id).value.trim());sv('uo:cetak',f);
